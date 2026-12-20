@@ -169,97 +169,123 @@
 </script>
 
 <script>
-const canvas = document.getElementById("lightningCanvas");
+const canvas = document.getElementById("codeBackground");
 const ctx = canvas.getContext("2d");
 
+let width;
+let height;
+let particles = [];
+
+const characters = "010101001101ABCDEF0123456789";
+
+const settings = {
+    particleCount: 450,
+    speed: 0.012,
+    fontSize: 15,
+    color: "190, 200, 210",
+    glow: 8
+};
+
+function createParticle(randomDepth = false) {
+    return {
+        x: (Math.random() - 0.5) * 3,
+        y: (Math.random() - 0.5) * 3,
+        z: randomDepth
+            ? 0.1 + Math.random() * 4
+            : 4,
+        speed: 0.5 + Math.random(),
+        character: characters[
+            Math.floor(Math.random() * characters.length)
+        ]
+    };
+}
+
 function resizeCanvas() {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-}
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-resizeCanvas();
-window.addEventListener("resize", resizeCanvas);
+    width = window.innerWidth;
+    height = window.innerHeight;
 
-let flashes = [];
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
 
-function createLightning() {
-    const startX = Math.random() * canvas.width;
-    const points = [];
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    let x = startX;
-    let y = 0;
-
-    points.push({x, y});
-
-    while (y < canvas.height * 0.8) {
-        x += (Math.random() - 0.5) * 80;
-        y += 20 + Math.random() * 40;
-        points.push({x, y});
-    }
-
-    flashes.push({
-        points,
-        alpha: 1
-    });
-}
-
-function drawLightning(points, alpha) {
-    ctx.beginPath();
-    ctx.moveTo(points[0].x, points[0].y);
-
-    for (let i = 1; i < points.length; i++) {
-        ctx.lineTo(points[i].x, points[i].y);
-    }
-
-    ctx.strokeStyle = `rgba(180,220,255,${alpha})`;
-    ctx.lineWidth = 3;
-    ctx.shadowBlur = 30;
-    ctx.shadowColor = "#66ccff";
-    ctx.stroke();
-
-    ctx.strokeStyle = `rgba(255,255,255,${alpha})`;
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
+    particles = Array.from(
+        { length: settings.particleCount },
+        () => createParticle(true)
+    );
 }
 
 function animate() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const gradient = ctx.createRadialGradient(
+        width / 2, height / 2, 0,
+        width / 2, height / 2,
+        Math.max(width, height) * 0.75
+    );
 
-    for (let i = flashes.length - 1; i >= 0; i--) {
-        const bolt = flashes[i];
+    gradient.addColorStop(0, "#252a30");
+    gradient.addColorStop(0.5, "#171b20");
+    gradient.addColorStop(1, "#090b0e");
 
-        drawLightning(bolt.points, bolt.alpha);
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, width, height);
 
-        bolt.alpha -= 0.03;
+    particles.forEach((particle, index) => {
 
-        if (bolt.alpha <= 0) {
-            flashes.splice(i, 1);
+        particle.z -= settings.speed * particle.speed;
+
+        if (particle.z <= 0.1) {
+            particles[index] = createParticle();
+            return;
         }
-    }
+
+        const perspective = 1 / (particle.z + 0.2);
+
+        const x = width / 2 +
+            particle.x * width * 0.35 * perspective;
+
+        const y = height / 2 +
+            particle.y * height * 0.35 * perspective;
+
+        if (
+            x < 0 || x > width ||
+            y < 0 || y > height
+        ) {
+            return;
+        }
+
+        const fontSize = Math.min(
+            32,
+            settings.fontSize * perspective
+        );
+
+        const opacity = Math.min(
+            0.95,
+            0.12 + perspective * 0.7
+        );
+
+        ctx.font = `${fontSize}px Consolas, Monaco, monospace`;
+
+        ctx.fillStyle =
+            `rgba(${settings.color}, ${opacity})`;
+
+        ctx.shadowColor = "#9baab7";
+        ctx.shadowBlur =
+            perspective > 1 ? settings.glow : 0;
+
+        ctx.fillText(particle.character, x, y);
+
+        ctx.shadowBlur = 0;
+    });
 
     requestAnimationFrame(animate);
 }
 
+window.addEventListener("resize", resizeCanvas);
+
+resizeCanvas();
 animate();
-
-// Random lightning strikes
-function lightningLoop() {
-    createLightning();
-
-    // Chance of multiple flashes
-    if (Math.random() > 0.5) {
-        setTimeout(createLightning, 120);
-    }
-
-    if (Math.random() > 0.7) {
-        setTimeout(createLightning, 250);
-    }
-
-    const nextStrike = 1000 + Math.random() * 4000;
-    setTimeout(lightningLoop, nextStrike);
-}
-
-lightningLoop();
 </script>
 
 </script>
