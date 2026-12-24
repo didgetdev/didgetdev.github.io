@@ -279,7 +279,7 @@
 
     <div class="dropdown-menu" id="dropdownMenu">
         <button onclick="showTab('account')">Account</button>
-        <button onclick="window.location.href='/content.html'">Content</button>
+        <button onclick="showTab('beats')">Content</button>
         <button onclick="showTab('google')">Google Play</button>
         <button onclick="showTab('contact')">Contact</button>
         <button id="signOutButton" onclick="logoutGoogle()">Sign Out</button>
@@ -375,6 +375,13 @@
 </div> <!-- accountLoggedIn -->
 
 </div> <!-- account -->
+
+  <section id="beats" class="content">
+
+    <p>Explore our beats.</p>
+    <div id="beatsContainer"></div>
+
+</section>
   
 <div id="google" class="content">
 <div class="spacer3"></div>
@@ -1200,6 +1207,8 @@ function showPurchasedContent() {
     details.append(title, description);
 }
 </script>
+
+<script src="js/beats.js"></script>
 
 </body>
 </html>
