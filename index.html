@@ -320,7 +320,7 @@
 
         <div class="spacer5"></div>
 
-        <div id="buttons" hidden>
+        <div id="buttons">
         <button onclick="showPaymentMethods()">
             Payment Methods
         </button>
@@ -466,10 +466,18 @@ function showTab(tabId) {
     if (selected) {
         selected.classList.add("active");
       if (selected === account) {
-        document.getElementById("accountLoggedIn").hidden = false;
-        document.getElementById("buttons").hidden = false;
-        document.getElementById("paymentMethods").hidden = true;
-        document.getElementById("purchasedContent").hidden = true;
+        if (!loggedInEmail.isEmpty()) {
+          document.getElementById("accountLoggedIn").hidden = false;
+          document.getElementById("buttons").hidden = false;
+          document.getElementById("paymentMethods").hidden = true;
+          document.getElementById("purchasedContent").hidden = true;
+        }
+        else {
+          document.getElementById("accountLoggedIn").hidden = true;
+          document.getElementById("buttons").hidden = true;
+          document.getElementById("paymentMethods").hidden = true;
+          document.getElementById("purchasedContent").hidden = true;
+        }
       }
     }
 
