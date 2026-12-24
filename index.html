@@ -820,6 +820,8 @@ async function handleGoogleLogin(response) {
         document.getElementById("signOutButton").style.display = "block";
 
         document.getElementById("accountEmail").textContent = loggedInEmail;
+
+        showTab("account");
       
         // update website UI
 
