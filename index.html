@@ -466,7 +466,7 @@ function showTab(tabId) {
     if (selected) {
         selected.classList.add("active");
       if (selected === account) {
-        if (!loggedInEmail.isEmpty()) {
+        if (loggedInEmail) {
           document.getElementById("accountLoggedIn").hidden = false;
           document.getElementById("buttons").hidden = false;
           document.getElementById("paymentMethods").hidden = true;
