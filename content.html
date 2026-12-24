@@ -6,11 +6,192 @@
   <title>Did Get Sphere</title>
   <script src="https://js.stripe.com/v3/"></script>
   <style>
+    #codeBackground {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    body {
+      margin: 0;
+      background: #111418;
+      color: white;
+    }
+
+    .website-content {
+      position: relative;
+      z-index: 1;
+    }
+    .logoContainer {
+       position: relative;
+       z-index: 1;
+    }
+    .logo {
+       position: relative;
+       left: 49.6%;
+       transform: translateX(-50%);
+       max-width: 100vw;   /* scales to 100% of the viewport width */
+       height: auto;      /* keeps proportions */
+       display: block;
+    }
+    .content {
+    display: none;
+    position: relative;
+    z-index: 1;
+    color: white;
+    text-align: center;
+}
+.content.active {
+    display: block;
+}
+[hidden] {
+    display: none !important;
+}
+    .spacer {
+      margin-bottom: 15px;
+    }
+    .spacer2 {
+      margin-bottom: 30px;
+    }
   </style>
 </head>
 <body>
+  <canvas id="codeBackground"></canvas>
 
+  <div class="spacer"></div>
+  <div class="logoContainer">
+    <img src="logo_website.png" class="logo">
+  </div>
+  
+  <div class="spacer2"></div>
 
+<script>
+const canvas = document.getElementById("codeBackground");
+const ctx = canvas.getContext("2d");
+
+let width;
+let height;
+let particles = [];
+let gradient;
+
+const characters = "010101001101ABCXYZ{}#0123456789";
+
+const settings = {
+    particleCount: 250,
+    speed: 0.007,
+    fontSize: 15,
+    color: "190, 200, 210",
+    glow: 0
+};
+
+function createParticle(randomDepth = false) {
+    return {
+        x: (Math.random() - 0.5) * 3,
+        y: (Math.random() - 0.5) * 3,
+        z: randomDepth
+            ? 0.1 + Math.random() * 4
+            : 4,
+        speed: 0.5 + Math.random(),
+        character: characters[
+            Math.floor(Math.random() * characters.length)
+        ]
+    };
+}
+
+function resizeCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+
+    width = window.innerWidth;
+    height = window.innerHeight;
+
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    // Create gradient only on resize
+    gradient = ctx.createRadialGradient(
+        width / 2, height / 2, 0,
+        width / 2, height / 2,
+        Math.max(width, height) * 0.75
+    );
+
+    gradient.addColorStop(0, "#252a30");
+    gradient.addColorStop(0.5, "#171b20");
+    gradient.addColorStop(1, "#090b0e");
+
+    particles = Array.from(
+        { length: settings.particleCount },
+        () => createParticle(true)
+    );
+}
+
+function animate() {
+
+    // Reuse the existing gradient
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, width, height);
+
+    particles.forEach((particle, index) => {
+
+        particle.z -= settings.speed * particle.speed;
+
+        if (particle.z <= 0.1) {
+            particles[index] = createParticle();
+            return;
+        }
+
+        const perspective = 1 / (particle.z + 0.2);
+
+        const x = width / 2 +
+            particle.x * width * 0.35 * perspective;
+
+        const y = height / 2 +
+            particle.y * height * 0.35 * perspective;
+
+        if (
+            x < 0 || x > width ||
+            y < 0 || y > height
+        ) {
+            return;
+        }
+
+        const fontSize = Math.min(
+            32,
+            settings.fontSize * perspective
+        );
+
+        const opacity = Math.min(
+            0.95,
+            0.12 + perspective * 0.7
+        );
+
+        ctx.font = `${fontSize}px Consolas, Monaco, monospace`;
+
+        ctx.fillStyle =
+            `rgba(${settings.color}, ${opacity})`;
+
+        ctx.shadowColor = "#9baab7";
+        ctx.shadowBlur =
+            perspective > 1 ? settings.glow : 0;
+
+        ctx.fillText(particle.character, x, y);
+
+        ctx.shadowBlur = 0;
+    });
+
+    requestAnimationFrame(animate);
+}
+
+window.addEventListener("resize", resizeCanvas);
+
+resizeCanvas();
+animate();
+</script>
+  
 <script>
 const BACKEND_URL = "https://magicbeats.onrender.com";
   
