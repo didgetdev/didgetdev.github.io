@@ -1,5 +1,4 @@
 async function loadBeats() {
-    console.log("loadBeats() started");
     try {
         const container = document.getElementById("beatsContainer");
 
@@ -117,9 +116,7 @@ function displayBeats(files, email, userEmail) {
         // PRICE
         const price = document.createElement("p");
 
-        price.textContent = file.price
-            ? file.price
-            : "Free";
+        price.textContent = "$" + Number(file.price).toFixed(2);
 
         // AUDIO PLAYER
         const audio = document.createElement("audio");
@@ -131,6 +128,28 @@ function displayBeats(files, email, userEmail) {
         // Track streaming time
         setupStreamTracking(audio, userEmail);
 
+        // BUY BUTTON
+        const buyButton = document.createElement("button");
+
+        buyButton.textContent = "Buy Beat";
+        buyButton.className = "buy-beat-button";
+
+        buyButton.addEventListener("click", async () => {
+
+           buyButton.disabled = true;
+           buyButton.textContent = "Processing...";
+
+           try {
+              await buyBeat(file, email, userEmail);
+           } catch (error) {
+              console.error("Purchase failed:", error);
+              alert("Purchase failed: " + error.message);
+           } finally {
+              buyButton.disabled = false;
+              buyButton.textContent = "Buy Beat";
+           }
+        });
+
         // ADD TO CARD
         card.appendChild(image);
         card.appendChild(title);
@@ -138,6 +157,7 @@ function displayBeats(files, email, userEmail) {
         card.appendChild(duration);
         card.appendChild(price);
         card.appendChild(audio);
+        card.appendChild(buyButton);
 
         container.appendChild(card);
     });
@@ -259,4 +279,87 @@ function setupStreamTracking(audio, userEmail) {
             updating = false;
         }
     });
+}
+
+async function buyBeat(file, sellerEmail, userEmail) {
+
+    // STEP 1: Get customer ID
+    const customerResponse = await fetch(
+        BACKEND_URL + "/payment/getCustomerId",
+        {
+            method: "POST",
+            credentials: "include",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                email: userEmail
+            })
+        }
+    );
+
+    const customerData = await customerResponse.json();
+
+    if (!customerResponse.ok ||
+        !customerData.success ||
+        !customerData.customerId) {
+
+        throw new Error(
+            customerData.error || "Could not retrieve customer ID"
+        );
+    }
+
+    // STEP 2: Calculate amount in cents
+    const amount = Math.round(Number(file.price) * 100);
+
+    if (!Number.isSafeInteger(amount) || amount < 50) {
+        throw new Error("Invalid beat price");
+    }
+
+    // STEP 3: Create PaymentIntent
+    const paymentResponse = await fetch(
+        BACKEND_URL + "/payment/paymentIntent",
+        {
+            method: "POST",
+            credentials: "include",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                customerId: customerData.customerId,
+                amount: amount,
+                email: userEmail,
+                seller: sellerEmail
+            })
+        }
+    );
+
+    const paymentData = await paymentResponse.json();
+
+    if (!paymentResponse.ok || !paymentData.success) {
+        throw new Error(
+            paymentData.error || "Could not create payment"
+        );
+    }
+
+    // STEP 4: Confirm payment using Stripe.js
+    const result = await stripe.confirmCardPayment(
+        paymentData.clientSecret,
+        {
+            payment_method: {
+                card: cardElement,
+                billing_details: {
+                    email: userEmail
+                }
+            }
+        }
+    );
+
+    if (result.error) {
+        throw new Error(result.error.message);
+    }
+
+    if (result.paymentIntent.status === "succeeded") {
+        alert("Payment successful!");
+    }
 }
