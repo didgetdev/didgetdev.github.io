@@ -23,18 +23,22 @@ async function loadBeats() {
 
         const email = "didgetbeats@gmail.com";
 
+        const requestBody = {
+           email: email,
+           userEmail: userEmail
+        };
+
+        console.log("STEP 2: Request body:", requestBody);
+
         const response = await fetch(
-            BACKEND_URL + "/wav/listWavs",
-            {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    email: email,
-                    userEmail: userEmail
-                })
-            }
+           BACKEND_URL + "/wav/listWavs",
+           {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json"
+              },
+              body: JSON.stringify(requestBody)
+           }
         );
 
         if (!response.ok) {
