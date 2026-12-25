@@ -1,14 +1,15 @@
 const BACKEND_URL = "https://magicbeats.onrender.com";
-  
+
 async function loadBeats() {
     try {
+        const userEmail = sessionStorage.getItem("userEmail");
 
-        const email = sessionStorage.getItem("userEmail");
-
-        if (!email) {
+        if (!userEmail) {
             console.error("User is not logged in");
             return;
         }
+
+        const email = "didgetbeats@gmail.com";
 
         const response = await fetch(
             BACKEND_URL + "/wav/listWavs",
@@ -18,8 +19,8 @@ async function loadBeats() {
                     "Content-Type": "application/json"
                 },
                 body: JSON.stringify({
-                    email: "didgetbeats@gmail.com",
-                    userEmail: email
+                    email: email,
+                    userEmail: userEmail
                 })
             }
         );
@@ -30,11 +31,97 @@ async function loadBeats() {
 
         const data = await response.json();
 
-        displayBeats(data.beats);
+        if (!data.success) {
+            throw new Error(data.error || "Failed to load beats");
+        }
+
+        displayBeats(data.files, email, userEmail);
 
     } catch (error) {
-
         console.error("Error loading beats:", error);
-
     }
+}
+
+function displayBeats(files, email, userEmail) {
+
+    const container = document.getElementById("beatsContainer");
+
+    container.innerHTML = "";
+
+    if (!Array.isArray(files) || files.length === 0) {
+        container.textContent = "No beats available.";
+        return;
+    }
+
+    files.forEach(file => {
+
+        const card = document.createElement("div");
+        card.className = "beat-card";
+
+        // WAV STORED NAME
+        const storedName = email + "__" + file.filename;
+
+        // WAV STREAM URL
+        const streamUrl =
+            BACKEND_URL +
+            "/wav/stream/" +
+            encodeURIComponent(storedName) +
+            "?email=" +
+            encodeURIComponent(userEmail);
+
+        // BMP STREAM URL
+        const bmpUrl =
+            BACKEND_URL +
+            "/wav/stream-bmp/" +
+            encodeURIComponent(file.bmpStored) +
+            "?email=" +
+            encodeURIComponent(userEmail);
+
+        // IMAGE
+        const image = document.createElement("img");
+
+        image.src = bmpUrl;
+        image.className = "beat-image";
+        image.alt = file.filename || "Beat cover";
+        image.loading = "lazy";
+
+        // TITLE
+        const title = document.createElement("p");
+
+        title.textContent = file.filename || "Untitled Beat";
+
+        // GENRE
+        const genre = document.createElement("p");
+
+        genre.textContent = file.genre || "";
+
+        // DURATION
+        const duration = document.createElement("p");
+
+        duration.textContent = file.duration || "";
+
+        // PRICE
+        const price = document.createElement("p");
+
+        price.textContent = file.price
+            ? file.price
+            : "Free";
+
+        // AUDIO PLAYER
+        const audio = document.createElement("audio");
+
+        audio.controls = true;
+        audio.preload = "none";
+        audio.src = streamUrl;
+
+        // ADD TO CARD
+        card.appendChild(image);
+        card.appendChild(title);
+        card.appendChild(genre);
+        card.appendChild(duration);
+        card.appendChild(price);
+        card.appendChild(audio);
+
+        container.appendChild(card);
+    });
 }
