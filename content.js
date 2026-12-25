@@ -1,6 +1,6 @@
-const BACKEND_URL = "https://magicbeats.onrender.com";
-
 async function loadBeats() {
+    const container = document.getElementById("beatsContainer");
+    container.textContent = "Loading beats...";
     try {
         const userEmail = sessionStorage.getItem("userEmail");
 
@@ -39,6 +39,7 @@ async function loadBeats() {
 
     } catch (error) {
         console.error("Error loading beats:", error);
+        container.textContent = "Could not load beats.";
     }
 }
 
@@ -54,6 +55,11 @@ function displayBeats(files, email, userEmail) {
     }
 
     files.forEach(file => {
+
+        if (!file.filename || !file.bmpStored) {
+           console.warn("Skipping invalid beat:", file);
+           return;
+        }
 
         const card = document.createElement("div");
         card.className = "beat-card";
