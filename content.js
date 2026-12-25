@@ -359,12 +359,30 @@ async function buyBeat(file, sellerEmail, userEmail) {
         throw new Error(result.error.message);
     }
 
-    if (result.paymentIntent.status === "succeeded") {
-        alert("Payment successful!");
+    if (result.paymentIntent?.status === "succeeded") {
+
+    const paymentId = result.paymentIntent.id;
+
+    await retrievePurchasedBeat(
+        file,
+        sellerEmail,
+        userEmail,
+        paymentId
+    );
+
+    alert("Payment successful!");
+
+    } else {
+        throw new Error("Payment has not completed");
     }
 }
 
-async function retrievePurchasedBeat(file, sellerEmail, buyerEmail) {
+async function retrievePurchasedBeat(
+    file,
+    sellerEmail,
+    buyerEmail,
+    paymentId
+) {
 
     const response = await fetch(
         BACKEND_URL + "/payment/purchaseWav",
@@ -378,7 +396,7 @@ async function retrievePurchasedBeat(file, sellerEmail, buyerEmail) {
                 sellerEmail,
                 buyerEmail,
                 filename: file.filename,
-                price: file.price
+                paymentId
             })
         }
     );
