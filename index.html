@@ -880,7 +880,6 @@ async function handleGoogleLogin(response) {
         document.getElementById("accountLoggedIn").hidden = false;
 
         document.getElementById("googleLoginHome").style.display = "none";
-        document.getElementById("googleLoginAccount").style.display = "none";
 
         statuses.forEach(status => {
           status.style.display = "none";
@@ -948,7 +947,6 @@ async function logoutGoogle() {
 
         // Show Google login buttons
         document.getElementById("googleLoginHome").style.display = "flex";
-        document.getElementById("googleLoginAccount").style.display = "flex";
 
         // Reset login status
         document.querySelectorAll(".loginStatus").forEach(status => {
