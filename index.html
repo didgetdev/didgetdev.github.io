@@ -508,26 +508,20 @@ function showTab(tabId) {
 
     if (selected) {
         selected.classList.add("active");
-      if (tabId === "account") {
-        if (loggedInEmail) {
-          document.getElementById("accountLoggedIn").hidden = false;
-          document.getElementById("buttons").hidden = false;
-          document.getElementById("paymentMethods").hidden = true;
-          document.getElementById("purchasedContent").hidden = true;
+
+        // ACCOUNT
+        if (tabId === "account") {
+
+            const isLoggedIn =
+                typeof loggedInEmail === "string" &&
+                loggedInEmail.trim() !== "";
+
+            document.getElementById("accountLoggedIn").hidden = !isLoggedIn;
+            document.getElementById("buttons").hidden = !isLoggedIn;
+            document.getElementById("paymentMethods").hidden = true;
+            document.getElementById("purchasedContent").hidden = true;
         }
-        else {
-          document.getElementById("accountLoggedIn").hidden = true;
-          document.getElementById("buttons").hidden = true;
-          document.getElementById("paymentMethods").hidden = true;
-          document.getElementById("purchasedContent").hidden = true;
-        }
-      }
-      if (tabId === "beats") {
-         if (typeof loggedInEmail === "string" && loggedInEmail.trim() !== "") {
-            loadBeats();
-         }
-      }
-   }
+    }
 
     // Update selected menu item
     document.querySelectorAll(".dropdown-menu button").forEach(button => {
@@ -545,6 +539,23 @@ function showTab(tabId) {
     // Close dropdown
     document.getElementById("dropdownMenu").classList.remove("open");
     document.getElementById("menuButton").setAttribute("aria-expanded", "false");
+
+    if (tabId === "beats") {
+
+        const isLoggedIn =
+            typeof loggedInEmail === "string" &&
+            loggedInEmail.trim() !== "";
+
+        console.log("Beats selected");
+        console.log("Logged-in email:", loggedInEmail);
+
+        if (isLoggedIn) {
+            console.log("Calling loadBeats()");
+            loadBeats();
+        } else {
+            console.log("Beats not loaded: user is not logged in");
+        }
+    }
 }
 
 // Close menu when clicking outside
