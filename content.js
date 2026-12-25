@@ -128,6 +128,9 @@ function displayBeats(files, email, userEmail) {
         audio.preload = "none";
         audio.src = streamUrl;
 
+        // Track streaming time
+        setupStreamTracking(audio, userEmail);
+
         // ADD TO CARD
         card.appendChild(image);
         card.appendChild(title);
@@ -137,5 +140,121 @@ function displayBeats(files, email, userEmail) {
         card.appendChild(audio);
 
         container.appendChild(card);
+    });
+}
+
+function setupStreamTracking(audio, userEmail) {
+
+    let lastUpdate = 0;
+    let pendingSeconds = 0;
+    let updating = false;
+    let stopped = false;
+
+    audio.addEventListener("play", () => {
+        lastUpdate = performance.now();
+    });
+
+    audio.addEventListener("pause", () => {
+        lastUpdate = 0;
+    });
+
+    audio.addEventListener("ended", () => {
+        lastUpdate = 0;
+    });
+
+    audio.addEventListener("timeupdate", async () => {
+
+        if (audio.paused || updating || stopped) {
+            return;
+        }
+
+        const now = performance.now();
+
+        if (!lastUpdate) {
+            lastUpdate = now;
+            return;
+        }
+
+        const elapsed = Math.min(
+            (now - lastUpdate) / 1000,
+            5
+        );
+
+        lastUpdate = now;
+
+        pendingSeconds += elapsed;
+
+        if (pendingSeconds < 1) {
+            return;
+        }
+
+        const addedTime = pendingSeconds;
+        pendingSeconds = 0;
+
+        updating = true;
+
+        try {
+
+            const response = await fetch(
+                BACKEND_URL + "/wav/updateStreamTime",
+                {
+                    method: "POST",
+                    credentials: "include",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        email: userEmail,
+                        addedTime
+                    })
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(
+                    data.error || "Could not update streaming time"
+                );
+            }
+
+            console.log("Stream time:", data.streamTime);
+
+            const streamTime = Number(data.streamTime);
+
+            const storedTotal = sessionStorage.getItem("totalStreamTime");
+
+            if (storedTotal === null) {
+               console.error("totalStreamTime missing from login session");
+               audio.pause();
+               return;
+            }
+
+            const totalStreamTime = Number(storedTotal);
+
+            if (!Number.isFinite(streamTime) ||
+               !Number.isFinite(totalStreamTime)) {
+               console.error("Invalid streaming time values");
+               audio.pause();
+               return;
+            }
+
+            if (streamTime >= totalStreamTime) {
+
+               stopped = true;
+               audio.pause();
+
+               alert("You've reached your streaming limit.");
+            }
+
+            } catch (error) {
+
+            audio.pause();
+
+            console.error("Stream tracking failed:", error);
+
+        } finally {
+            updating = false;
+        }
     });
 }
