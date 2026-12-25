@@ -1,3 +1,5 @@
+console.log("content.js loaded");
+
 async function loadBeats() {
     console.log("loadBeats() started");
     const container = document.getElementById("beatsContainer");
