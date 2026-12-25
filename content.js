@@ -22,8 +22,8 @@ async function loadBeats() {
                     "Content-Type": "application/json"
                 },
                 body: JSON.stringify({
-                    email: email,
-                    userEmail: userEmail
+                    userEmail: userEmail,
+                    email: email
                 })
             }
         );
