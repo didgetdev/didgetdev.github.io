@@ -363,3 +363,41 @@ async function buyBeat(file, sellerEmail, userEmail) {
         alert("Payment successful!");
     }
 }
+
+async function retrievePurchasedBeat(file, sellerEmail, buyerEmail) {
+
+    const response = await fetch(
+        BACKEND_URL + "/payment/purchaseWav",
+        {
+            method: "POST",
+            credentials: "include",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                sellerEmail,
+                buyerEmail,
+                filename: file.filename,
+                price: file.price
+            })
+        }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+        throw new Error(
+            data.error || "Could not retrieve purchased beat"
+        );
+    }
+
+    displayPurchasedBeat({
+        filename: file.filename,
+        price: file.price,
+        sellerEmail,
+        date: Date.now(),
+        downloadUrl: data.downloadUrl
+    });
+
+    return data.downloadUrl;
+}
