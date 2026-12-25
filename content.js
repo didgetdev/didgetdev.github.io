@@ -2,9 +2,16 @@ console.log("content.js loaded");
 
 async function loadBeats() {
     console.log("loadBeats() started");
-    const container = document.getElementById("beatsContainer");
-    container.textContent = "Loading beats...";
     try {
+        const container = document.getElementById("beatsContainer");
+        console.log("2. Container:", container);
+
+        if (!container) {
+            throw new Error("beatsContainer not found");
+        }
+        container.textContent = "Loading beats...";
+
+        console.log("3. Container updated");
         const userEmail = sessionStorage.getItem("userEmail");
 
         console.log("Email: " + userEmail);
