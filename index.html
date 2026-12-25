@@ -939,6 +939,7 @@ async function logoutGoogle() {
         // Clear logged-in user
         loggedInEmail = null;
         sessionStorage.removeItem("userEmail");
+        sessionStorage.removeItem("totalStreamTime");
 
         // Hide account content
         document.getElementById("accountLoggedIn").hidden = true;
