@@ -4,14 +4,12 @@ async function loadBeats() {
     console.log("loadBeats() started");
     try {
         const container = document.getElementById("beatsContainer");
-        console.log("2. Container:", container);
 
         if (!container) {
             throw new Error("beatsContainer not found");
         }
         container.textContent = "Loading beats...";
-
-        console.log("3. Container updated");
+        
         const userEmail = sessionStorage.getItem("userEmail");
 
         console.log("Email: " + userEmail);
@@ -25,10 +23,8 @@ async function loadBeats() {
 
         const requestBody = {
            email: email,
-           userEmail: userEmail
+           emailUser: userEmail
         };
-
-        console.log("STEP 2: Request body:", requestBody);
 
         const response = await fetch(
            BACKEND_URL + "/wav/listWavs",
