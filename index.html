@@ -418,9 +418,7 @@
 
   <section id="beats" class="content">
 
-    <p>Discover new beats.</p>
     <div class="spacer"></div>
-    <p>For now, explore them exclusively in the Magic Beats app.</p>
     <div id="beatsContainer"></div>
 
 </section>
@@ -548,14 +546,11 @@ function showTab(tabId) {
             typeof loggedInEmail === "string" &&
             loggedInEmail.trim() !== "";
 
-        console.log("Beats selected");
-        console.log("Logged-in email:", loggedInEmail);
-
         if (isLoggedIn) {
-            console.log("Calling loadBeats()");
             loadBeats();
         } else {
-            console.log("Beats not loaded: user is not logged in");
+            document.getElementById("account").classList.remove("active");
+            document.getElementById("home").classList.add("active");
         }
     }
 }
