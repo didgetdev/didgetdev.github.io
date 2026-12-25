@@ -320,6 +320,34 @@
     opacity: 0.5;
     cursor: not-allowed;
 }
+
+#beatCheckout {
+    position: relative;
+    z-index: 10;
+
+    max-width: 450px;
+    margin: 30px auto;
+    padding: 25px;
+
+    background: #171b20;
+    border: 1px solid #343a40;
+    border-radius: 12px;
+
+    color: white;
+}
+
+#beatCheckout button {
+    padding: 12px 20px;
+    margin: 10px;
+
+    background: #30363d;
+    color: white;
+
+    border: 1px solid #555;
+    border-radius: 8px;
+
+    cursor: pointer;
+}
    .spacer {
       margin-bottom: 15px;
     }
@@ -506,6 +534,32 @@
     </div>
 </div>
 
+<div id="beatCheckout" hidden>
+
+    <h3>Complete your purchase</h3>
+
+    <p id="checkoutBeatName"></p>
+
+    <form id="beatPaymentForm">
+
+        <div id="beatPaymentElement"></div>
+
+        <div class="spacer2"></div>
+
+        <button type="submit" id="confirmBeatPayment">
+            Pay Now
+        </button>
+
+        <button type="button" onclick="closeBeatCheckout()">
+            Cancel
+        </button>
+
+        <p id="beatPaymentError" role="alert"></p>
+
+    </form>
+
+</div>
+  
 <script>
     function toggleMenu() {
     const menu = document.getElementById("dropdownMenu");
