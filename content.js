@@ -343,17 +343,21 @@ async function buyBeat(file, sellerEmail, userEmail) {
     }
 
     // STEP 4: Confirm payment using Stripe.js
-    const result = await stripe.confirmCardPayment(
-        paymentData.clientSecret,
-        {
-            payment_method: {
-                card: cardElement,
-                billing_details: {
-                    email: userEmail
-                }
-            }
-        }
-    );
+    const checkoutElements = stripe.elements({
+       clientSecret: paymentData.clientSecret,
+       customerSessionClientSecret:
+           paymentData.customerSessionClientSecret,
+
+       appearance: {
+           theme: "night"
+       }
+   });
+
+   const paymentElement = checkoutElements.create("payment", {
+       layout: "accordion"
+   });
+
+   paymentElement.mount("#beatPaymentElement");
 
     if (result.error) {
         throw new Error(result.error.message);
