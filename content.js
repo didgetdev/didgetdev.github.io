@@ -1,5 +1,3 @@
-console.log("content.js loaded");
-
 async function loadBeats() {
     console.log("loadBeats() started");
     try {
@@ -11,8 +9,6 @@ async function loadBeats() {
         container.textContent = "Loading beats...";
         
         const userEmail = sessionStorage.getItem("userEmail");
-
-        console.log("Email: " + userEmail);
 
         if (!userEmail) {
             console.error("User is not logged in");
