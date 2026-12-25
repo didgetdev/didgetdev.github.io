@@ -893,7 +893,7 @@ async function logoutGoogle() {
     }
 
     try {
-
+        const status = document.querySelector(".loginStatus");
         const response = await fetch(
             BACKEND_URL + "/account/logout",
             {
@@ -934,10 +934,8 @@ async function logoutGoogle() {
         document.getElementById("googleLoginHome").style.display = "flex";
 
         // Reset login status
-        document.querySelectorAll(".loginStatus").forEach(status => {
-            status.style.display = "block";
-            status.textContent = "";
-        });
+        status.style.display = "block";
+        status.textContent = "";
 
         // Clear account information
         document.getElementById("accountEmail").textContent = "";
