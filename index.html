@@ -340,7 +340,7 @@
     <p>Welcome to Did Get Sphere</p>
     <div class="spacer2"></div>
     <p>Did Get Sphere provides secure, server-driven solutions for iOS, Android, and the web.</p>
-    <br>
+    <div class="spacer2"></div>
     <p>Discover new beats, explore music, and connect with creators through our Magic Beats app.</p>
     <div class="spacer4"></div>
     
@@ -352,11 +352,6 @@
 <div id="account" class="content">
 
     <div class="spacer2"></div>
-
-    <!-- Google Login -->
-    <div id="googleLoginAccount"></div>
-
-    <p class="loginStatus"></p>
 
     <!-- Visible only when logged in -->
     <div id="accountLoggedIn" hidden>
@@ -522,6 +517,11 @@ function showTab(tabId) {
             document.getElementById("buttons").hidden = !isLoggedIn;
             document.getElementById("paymentMethods").hidden = true;
             document.getElementById("purchasedContent").hidden = true;
+
+            if (!isLoggedIn) {
+              document.getElementById("account").classList.remove("active");
+              document.getElementById("home").classList.add("active");
+            }
         }
     }
 
