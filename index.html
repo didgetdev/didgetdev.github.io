@@ -124,8 +124,7 @@
     display: none !important;
 }
     
-    #googleLoginHome,
-#googleLoginAccount {
+#googleLoginHome {
     display: flex;
     justify-content: center;
     align-items: center;
@@ -750,17 +749,6 @@ window.addEventListener("load", () => {
 
     google.accounts.id.renderButton(
         document.getElementById("googleLoginHome"),
-        {
-            theme: "filled_black",
-            size: "large",
-            shape: "rectangular",
-            text: "signin_with",
-            width: 250
-        }
-    );
-
-    google.accounts.id.renderButton(
-        document.getElementById("googleLoginAccount"),
         {
             theme: "filled_black",
             size: "large",
