@@ -766,9 +766,7 @@ async function handleGoogleLogin(response) {
   
     const statuses = document.querySelectorAll(".loginStatus");
 
-    statuses.forEach(status => {
-       status.textContent = "Signing in...";
-    });
+    status.textContent = "Signing in...";
 
 
     try {
@@ -799,22 +797,16 @@ async function handleGoogleLogin(response) {
         // 2. Create user if not existing
         if (!data.exists) {
 
-           statuses.forEach(status => {
-               status.textContent = "Please accept the Terms of Service";
-           });
+           status.textContent = "Please accept the Terms of Service";
           
            const accepted = await showTermsPopup();
 
            if (!accepted) {
-               statuses.forEach(status => {
-                   status.textContent = "Sign-in cancelled";
-               });
+               status.textContent = "Sign-in cancelled";
                return;
            }
 
-           statuses.forEach(status => {
-               status.textContent = "Creating account...";
-           });
+           status.textContent = "Creating account...";
 
             const result2 = await fetch(
                 BACKEND_URL + "/account/createGoogleUser",
@@ -854,6 +846,9 @@ async function handleGoogleLogin(response) {
         const data3 = await result3.json();
 
         if (!result3.ok || !data3.success) {
+           if (data3.reason === "user_already_logged_in") {
+              throw new Error("You are already logged in.");
+           }
            throw new Error(data3.error || "Login failed");
         }
 
@@ -869,9 +864,7 @@ async function handleGoogleLogin(response) {
 
         document.getElementById("googleLoginHome").style.display = "none";
 
-        statuses.forEach(status => {
-          status.style.display = "none";
-        });
+        status.style.display = "none";
 
         document.getElementById("signOutButton").style.display = "block";
 
@@ -883,10 +876,13 @@ async function handleGoogleLogin(response) {
 
         } catch (error) {
 
-           statuses.forEach(status => {
-              status.style.display = "block";
-              status.textContent = "Login failed: " + error.message;
-           });
+           status.style.display = "block";
+
+           if (error.message === "You are already logged in.") {
+               status.textContent = error.message;
+           } else {
+               status.textContent = "Login failed: " + error.message;
+           }
         }
 }
 async function logoutGoogle() {
