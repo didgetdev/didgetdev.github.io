@@ -875,6 +875,11 @@ async function handleGoogleLogin(response) {
         loggedInEmail = data3.email;
         sessionStorage.setItem("userEmail", loggedInEmail);
 
+        sessionStorage.setItem(
+           "totalStreamTime",
+           String(data3.totalStreamTime)
+        );
+
         document.getElementById("accountLoggedIn").hidden = false;
 
         document.getElementById("googleLoginHome").style.display = "none";
