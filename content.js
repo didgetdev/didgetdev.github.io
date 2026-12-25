@@ -1,4 +1,5 @@
 async function loadBeats() {
+    console.log("loadBeats() started");
     const container = document.getElementById("beatsContainer");
     container.textContent = "Loading beats...";
     try {
