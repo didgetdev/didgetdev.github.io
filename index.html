@@ -519,7 +519,12 @@ function showTab(tabId) {
           document.getElementById("purchasedContent").hidden = true;
         }
       }
-    }
+      if (tabId === "beats") {
+         if (typeof loggedInEmail === "string" && loggedInEmail.trim() !== "") {
+            loadBeats();
+         }
+      }
+   }
 
     // Update selected menu item
     document.querySelectorAll(".dropdown-menu button").forEach(button => {
