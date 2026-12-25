@@ -7,6 +7,8 @@ async function loadBeats() {
     try {
         const userEmail = sessionStorage.getItem("userEmail");
 
+        console.log(userEmail);
+
         if (!userEmail) {
             console.error("User is not logged in");
             return;
