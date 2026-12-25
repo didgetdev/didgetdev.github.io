@@ -273,6 +273,9 @@
     flex-direction: column;
     align-items: center;
     gap: 12px;
+
+    box-sizing: border-box;
+    max-width: 100%;
 }
 
 .beat-image {
@@ -505,7 +508,7 @@ function showTab(tabId) {
 
     if (selected) {
         selected.classList.add("active");
-      if (selected === account) {
+      if (tabId === "account") {
         if (loggedInEmail) {
           document.getElementById("accountLoggedIn").hidden = false;
           document.getElementById("buttons").hidden = false;
@@ -919,10 +922,11 @@ async function logoutGoogle() {
 
         // Clear logged-in user
         loggedInEmail = null;
+        sessionStorage.removeItem("userEmail");
 
         // Hide account content
         document.getElementById("accountLoggedIn").hidden = true;
-        document.getElementById("buttons").hidden = false;
+        document.getElementById("buttons").hidden = true;
         document.getElementById("paymentMethods").hidden = true;
         document.getElementById("purchasedContent").hidden = true;
 
