@@ -164,32 +164,36 @@ function setupStreamTracking(audio, userEmail) {
 
     audio.addEventListener("timeupdate", async () => {
 
-        if (audio.paused || updating || stopped) {
-            return;
+        if (audio.paused || stopped) {
+           return;
         }
 
         const now = performance.now();
 
         if (!lastUpdate) {
-            lastUpdate = now;
-            return;
+           lastUpdate = now;
+           return;
         }
 
         const elapsed = Math.min(
-            (now - lastUpdate) / 1000,
-            5
+           (now - lastUpdate) / 1000,
+           5
         );
 
         lastUpdate = now;
-
         pendingSeconds += elapsed;
 
-        if (pendingSeconds < 1) {
-            return;
+        if (updating) {
+           return;
         }
 
-        const addedTime = pendingSeconds;
-        pendingSeconds = 0;
+        const addedTime = Math.floor(pendingSeconds);
+
+        if (addedTime < 1) {
+           return;
+        }
+
+        pendingSeconds -= addedTime;
 
         updating = true;
 
@@ -217,8 +221,6 @@ function setupStreamTracking(audio, userEmail) {
                     data.error || "Could not update streaming time"
                 );
             }
-
-            console.log("Stream time:", data.streamTime);
 
             const streamTime = Number(data.streamTime);
 
