@@ -1089,6 +1089,7 @@ function showTermsPopup() {
             BACKEND_URL + "/payment/getCustomerId",
             {
                 method: "POST",
+                credentials: "include",
                 headers: {
                     "Content-Type": "application/json"
                 },
