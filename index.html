@@ -216,12 +216,11 @@ button:disabled{
     </button>
    </div>
   </div>
-  <div class="spacer3">
+  <div class="spacer2">
   </div>
   <div class="logoContainer">
    <img alt="Did Get Sphere" class="logo" src="logo_website.png"/>
   </div>
-  <div class="spacer">
   </div>
   <div class="content active" id="home">
    <p>
@@ -415,7 +414,7 @@ function animate(){
     ctx.fillStyle=gradient;
     ctx.fillRect(0,0,width,height);
     particles.forEach((p,i)=>{
-        p.z-=.007*p.speed;if(p.z<=.1){
+        p.z-=.005*p.speed;if(p.z<=.1){
             particles[i]=particle();return
         }
         const perspective=1/(p.z+.2),x=width/2+p.x*width*.35*perspective,y=height/2+p.y*height*.35*perspective;if(x<0||x>width||y<0||y>height)return;ctx.font=`${Math.min(32,15*perspective)}px monospace`;ctx.fillStyle=`rgba(190,200,210,${Math.min(.95,.12+perspective*.7)})`;ctx.fillText(p.char,x,y)
