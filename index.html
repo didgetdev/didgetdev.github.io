@@ -267,21 +267,33 @@ button:disabled{
        Remove selected card
       </button>
      </div>
-     <div hidden="" id="addCard">
-      <div id="addCardSection">
-       <h3>
-        Add payment method
-       </h3>
-       <div id="card-element">
-       </div>
-       <p id="card-errors" role="alert">
-       </p>
-       <button id="addCardButton" onclick="addCard()">
-        Save Card
+     
+ <div id="addCard" hidden>
+
+     <button type="button" onclick="showAddCardForm()">
+        Add card
+     </button>
+
+ </div>
+
+ <div id="addCardSection" hidden>
+
+      <h3>Add payment method</h3>
+
+      <div id="card-element"></div>
+
+      <p id="card-errors" role="alert"></p>
+
+      <button
+        type="button"
+        id="addCardButton"
+        onclick="addCard()"
+       >
+           Save Card
        </button>
-      </div>
-     </div>
+
     </div>
+     
     <div hidden="" id="purchasedContent">
      <h3>
       Purchased Content
@@ -565,6 +577,7 @@ function showTermsPopup(){
     )
 }
 async function showPaymentMethods(){
+    document.getElementById("addCardSection").hidden = true;
     document.getElementById('buttons').hidden=true;
     document.getElementById('paymentMethods').hidden=false;
     document.getElementById('addCard').hidden=true;
@@ -592,8 +605,8 @@ async function showPaymentMethods(){
             const label=document.createElement('label'),radio=document.createElement('input');radio.type='radio';radio.name='selectedPaymentMethod';radio.value=m.id;radio.onchange=()=>paymentMethodId=m.id;label.append(radio,document.createTextNode(` ${(m.card?.brand||'Card').toUpperCase()} •••• ${m.card?.last4||'****'} Expires ${m.card?.exp_month||'?'} / ${m.card?.exp_year||'?'}`));details.append(label,document.createElement('br'))
         }
         );
-        document.getElementById('removeCard').hidden=false;
-        document.getElementById('addCard').hidden=false
+        document.getElementById("removeCard").hidden = false;
+        document.getElementById("addCard").hidden = true;
     }
     catch(e){
         details.textContent='Could not load payment methods: '+e.message
@@ -651,6 +664,12 @@ async function addCard(){
     finally{
         b.disabled=false
     }
+}
+function showAddCardForm() {
+
+    document.getElementById("addCard").hidden = true;
+
+    document.getElementById("addCardSection").hidden = false;
 }
 async function showPurchasedContent(){
     document.getElementById('buttons').hidden=true;
