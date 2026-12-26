@@ -302,14 +302,55 @@ async function buyBeat(file,sellerEmail,userEmail){
         beatCheckoutLoading=false
     }
 }
-async function retrievePurchasedBeat(file,sellerEmail,buyerEmail,paymentId){
-    if(!file?.filename||!sellerEmail||!buyerEmail||!paymentId)throw Error('Missing fulfillment information');
-    const d=await beatPost('/payment/purchaseWav',{
-        sellerEmail,buyerEmail,filename:file.filename,paymentId
+async function retrievePurchasedBeat(file, sellerEmail, buyerEmail, paymentId) {
+    if (!file?.filename || !sellerEmail || !buyerEmail || !paymentId) {
+        throw Error("Missing fulfillment information");
     }
-    );
-    if(!d.downloadUrl)throw Error('Download not ready');
-    return d.downloadUrl
+
+    // STEP 1: Complete purchase
+    const d = await beatPost("/payment/purchaseWav", {
+        sellerEmail,
+        buyerEmail,
+        filename: file.filename,
+        paymentId
+    });
+
+    if (!d.downloadUrl) {
+        throw Error("Download not ready");
+    }
+
+    // STEP 2: Pay external sellers only
+    if (
+        sellerEmail.trim().toLowerCase() !==
+        BEAT_SELLER_EMAIL.trim().toLowerCase()
+    ) {
+        try {
+            // STEP 3: Transfer seller's share
+            const payout = await beatPost(
+                "/payment/paySellerWebsite",
+                {
+                    paymentId
+                }
+            );
+
+            if (payout.success === false) {
+                throw Error(payout.error || "Seller payout failed");
+            }
+
+            console.log(
+                payout.pending
+                    ? "Seller payout pending"
+                    : payout.skipped
+                        ? "Seller payout skipped"
+                        : "Seller transfer completed"
+            );
+
+        } catch (error) {
+            console.error("Seller payout failed:", error);
+        }
+    }
+
+    return d.downloadUrl;
 }
 async function refreshPurchasedAfterPayment(){
     if(typeof loadPurchasedContent==='function'&&loggedInEmail&& !document.getElementById('purchasedContent').hidden)await loadPurchasedContent()
