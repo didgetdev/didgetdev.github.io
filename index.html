@@ -252,7 +252,6 @@ button:disabled{
    </p>
    <div class="spacer2"></div>
    <div class="spacer3"></div>
-   </div>
    <div id="googleLoginHome">
    </div>
    <p class="loginStatus">
@@ -499,6 +498,7 @@ const cardElements=stripe.elements(),cardElement=cardElements.create('card',{
 );
 cardElement.mount('#card-element');
 cardElement.on('change',e=>document.getElementById('card-errors').textContent=e.error?.message||'');
+   
 async function post(path,body){
     const r=await fetch(BACKEND_URL+path,{
         method:'POST',credentials:'include',headers:{
