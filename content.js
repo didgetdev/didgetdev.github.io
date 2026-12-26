@@ -46,27 +46,104 @@ async function beatPost(endpoint,body){
     if(!r.ok||!d.success)throw Error(d.error||'Server request failed');
     return d
 }
-async function loadBeats(){
-    const container=document.getElementById('beatsContainer');
-    if(!container)return;
-    container.textContent='Loading beats...';
-    try{
-        const userEmail=getBeatUserEmail();
-        if(!userEmail){
-            container.textContent='Please sign in to explore beats.';
-            return
-        }
-        const d=await beatPost('/wav/listWavs',{
-            email:BEAT_SELLER_EMAIL,emailUser:userEmail
-        }
-        );
-        displayBeats(d.files,BEAT_SELLER_EMAIL,userEmail)
+async function loadBeats() {
+
+    const container = document.getElementById("beatsContainer");
+
+    if (!container) {
+        return;
     }
-    catch(e){
-        console.error('Error loading beats:',e);
-        container.textContent='Could not load beats.'
+
+    container.textContent = "Loading beats...";
+
+    try {
+
+        const userEmail = getBeatUserEmail();
+
+        if (!userEmail) {
+
+            container.textContent =
+                "Please sign in to explore beats.";
+
+            return;
+        }
+        
+        const usersData = await beatPost(
+            "/account/listUsers",
+            {
+                email: userEmail
+            }
+        );
+
+        if (!Array.isArray(usersData.users)) {
+            throw new Error("Invalid users list");
+        }
+        
+        const results = await Promise.allSettled(
+
+            usersData.users.map(async sellerEmail => {
+
+                const data = await beatPost(
+                    "/wav/listWavs",
+                    {
+                        email: sellerEmail,
+                        emailUser: userEmail
+                    }
+                );
+
+                return {
+                    sellerEmail: sellerEmail,
+                    files: data.files
+                };
+            })
+        );
+        
+        const allBeats = [];
+
+        results.forEach(result => {
+
+            if (result.status !== "fulfilled") {
+
+                console.warn(
+                    "Could not load seller beats:",
+                    result.reason
+                );
+
+                return;
+            }
+
+            const { sellerEmail, files } = result.value;
+
+            if (!Array.isArray(files)) {
+                return;
+            }
+
+            files.forEach(file => {
+                if (file.purchased === true) {
+                    return;
+                }
+
+                allBeats.push({
+                    ...file,
+                    sellerEmail: sellerEmail
+                });
+            });
+        });
+        displayBeats(
+            allBeats,
+            null,
+            userEmail
+        );
+
+    } catch (error) {
+
+        console.error("Error loading beats:", error);
+
+        container.textContent =
+            "Could not load beats.";
     }
 }
+
 function displayBeats(files,sellerEmail,userEmail){
     const container=document.getElementById('beatsContainer');
     if(!container)return;
@@ -76,9 +153,31 @@ function displayBeats(files,sellerEmail,userEmail){
         return
     }
     files
-    .filter(file => file.purchased === false)
+    .filter(file => file.purchased !== true)
     .forEach(file => {
-        if(!file.filename||!file.bmpStored)return;const card=document.createElement('div');card.className='beat-card';const name=sellerEmail+'__'+file.filename;const wav=BACKEND_URL+'/wav/stream/'+encodeURIComponent(name)+'?email='+encodeURIComponent(userEmail);const bmp=BACKEND_URL+'/wav/stream-bmp/'+encodeURIComponent(file.bmpStored)+'?email='+encodeURIComponent(userEmail);const image=document.createElement('img');image.src=bmp;image.className='beat-image';image.alt=file.filename;image.loading='lazy';card.append(image);for(const text of [file.filename,file.genre||'',file.duration||'',Number.isFinite(Number(file.price))?'$'+Number(file.price).toFixed(2):'Price unavailable']){
+        const sellerEmail = file.sellerEmail;
+        
+        if(!file.filename||!file.bmpStored||!sellerEmail)return;
+        
+        const card=document.createElement('div');card.className='beat-card';
+        
+        const name=sellerEmail+'__'+file.filename;
+        
+        const wav=BACKEND_URL+'/wav/stream/'+encodeURIComponent(name)+'?email='+encodeURIComponent(userEmail);
+        
+        const bmp=BACKEND_URL+'/wav/stream-bmp/'+encodeURIComponent(file.bmpStored)+'?email='+encodeURIComponent(userEmail);
+        
+        const image=document.createElement('img');
+        
+        image.src=bmp;image.className='beat-image';
+        
+        image.alt=file.filename;
+        
+        image.loading='lazy';
+        
+        card.append(image);
+        
+        for(const text of [file.filename,file.genre||'',file.duration||'',Number.isFinite(Number(file.price))?'$'+Number(file.price).toFixed(2):'Price unavailable']){
             const p=document.createElement('p');p.textContent=text;card.append(p)
         }
         const audio=document.createElement('audio');audio.controls=true;audio.preload='none';audio.src=wav;setupStreamTracking(audio,userEmail);audio.addEventListener('play',()=>document.querySelectorAll('.beat-card audio').forEach(other=>{
