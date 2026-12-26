@@ -69,14 +69,24 @@ body{
 .dropdown-menu.open{
     display:block
 }
-.dropdown-menu button{
-    display:block;
-    width:100%;
-    text-align:left;
-    background:transparent
+.dropdown-menu button {
+    display: block;
+    width: 100%;
+    text-align: left;
+
+    background: transparent;
+    color: #d0d5da;
+
+    border: none;
+    border-radius: 5px;
+
+    padding: 12px;
+    cursor: pointer;
 }
-.dropdown-menu button:hover,.dropdown-menu button.active{
-    background:#252b31
+
+.dropdown-menu button:hover,
+.dropdown-menu button.active {
+    background: #252b31;
 }
 #googleLoginHome{
     display:flex;
@@ -211,13 +221,13 @@ button:disabled{
   <div class="logoContainer">
    <img alt="Did Get Sphere" class="logo" src="logo_website.png"/>
   </div>
-  <div class="spacer2">
+  <div class="spacer">
   </div>
   <div class="content active" id="home">
    <p>
-    Welcome to Did Get Sphere
+    Welcome to Did Get Sphere!
    </p>
-   <div class="spacer2">
+   <div class="spacer">
    </div>
    <p>
     Did Get Sphere provides secure, server-driven solutions for iOS, Android, and the web.
@@ -225,7 +235,7 @@ button:disabled{
    <p>
     Discover new beats, explore music, and connect with creators through our Magic Beats app.
    </p>
-   <div class="spacer3">
+   <div class="spacer2">
    </div>
    <div id="googleLoginHome">
    </div>
@@ -236,6 +246,7 @@ button:disabled{
    <div hidden="" id="accountLoggedIn">
     <h3 id="accountEmail">
     </h3>
+    <div class="spacer2">
     <div id="buttons">
      <button onclick="showPaymentMethods()">
       Payment Methods
