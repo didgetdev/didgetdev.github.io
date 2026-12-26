@@ -1,80 +1,235 @@
-async function loadBeats() {
+// ============================================================
+// MAGIC BEATS - WEBSITE CONTENT
+// ============================================================
+
+// ------------------------------------------------------------
+// CONFIGURATION
+// ------------------------------------------------------------
+
+const BEAT_SELLER_EMAIL = "didgetbeats@gmail.com";
+
+const PENDING_BEAT_PURCHASE_KEY = "pendingBeatPurchase";
+
+
+// ------------------------------------------------------------
+// CHECKOUT STATE
+// ------------------------------------------------------------
+
+let beatCheckoutElements = null;
+let beatPaymentElement = null;
+let currentBeatPurchase = null;
+
+let beatPaymentBusy = false;
+let beatCheckoutLoading = false;
+let beatPaymentCompleted = false;
+
+let beatPaymentReturnBusy = false;
+
+
+// ------------------------------------------------------------
+// HELPERS
+// ------------------------------------------------------------
+
+function getBeatUserEmail() {
+    return sessionStorage.getItem("userEmail");
+}
+
+
+function getPendingBeatPurchase() {
+
+    const stored = sessionStorage.getItem(
+        PENDING_BEAT_PURCHASE_KEY
+    );
+
+    if (!stored) {
+        return null;
+    }
+
     try {
-        const container = document.getElementById("beatsContainer");
-
-        if (!container) {
-            throw new Error("beatsContainer not found");
-        }
-        container.textContent = "Loading beats...";
-        
-        const userEmail = sessionStorage.getItem("userEmail");
-
-        if (!userEmail) {
-            console.error("User is not logged in");
-            return;
-        }
-
-        const email = "didgetbeats@gmail.com";
-
-        const requestBody = {
-           email: email,
-           emailUser: userEmail
-        };
-
-        const response = await fetch(
-           BACKEND_URL + "/wav/listWavs",
-           {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json"
-              },
-              body: JSON.stringify(requestBody)
-           }
-        );
-
-        if (!response.ok) {
-            throw new Error("Failed to load beats");
-        }
-
-        const data = await response.json();
-
-        if (!data.success) {
-            throw new Error(data.error || "Failed to load beats");
-        }
-
-        displayBeats(data.files, email, userEmail);
-
+        return JSON.parse(stored);
     } catch (error) {
-        console.error("Error loading beats:", error);
-        container.textContent = "Could not load beats.";
+        console.error("Invalid pending purchase:", error);
+
+        // Do not automatically delete payment recovery data.
+        return null;
     }
 }
 
-function displayBeats(files, email, userEmail) {
 
-    const container = document.getElementById("beatsContainer");
+function savePendingBeatPurchase(purchase) {
 
-    container.innerHTML = "";
+    sessionStorage.setItem(
+        PENDING_BEAT_PURCHASE_KEY,
+        JSON.stringify(purchase)
+    );
+}
+
+
+function clearPendingBeatPurchase() {
+
+    sessionStorage.removeItem(
+        PENDING_BEAT_PURCHASE_KEY
+    );
+}
+
+
+function setBeatPaymentError(message) {
+
+    const element = document.getElementById(
+        "beatPaymentError"
+    );
+
+    if (element) {
+        element.textContent = message;
+    }
+}
+
+
+async function beatPost(endpoint, body) {
+
+    const response = await fetch(
+        BACKEND_URL + endpoint,
+        {
+            method: "POST",
+            credentials: "include",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify(body)
+        }
+    );
+
+    const raw = await response.text();
+
+    let data;
+
+    try {
+        data = JSON.parse(raw);
+    } catch (error) {
+        throw new Error(
+            "Invalid server response (" +
+            response.status +
+            ")"
+        );
+    }
+
+    if (!response.ok || !data.success) {
+        throw new Error(
+            data.error || "Server request failed"
+        );
+    }
+
+    return data;
+}
+
+
+// ============================================================
+// LOAD BEATS
+// ============================================================
+
+async function loadBeats() {
+
+    const container = document.getElementById(
+        "beatsContainer"
+    );
+
+    if (!container) {
+        console.error("beatsContainer not found");
+        return;
+    }
+
+    container.textContent = "Loading beats...";
+
+    try {
+
+        const userEmail = getBeatUserEmail();
+
+        if (!userEmail) {
+
+            container.textContent =
+                "Please sign in to explore beats.";
+
+            return;
+        }
+
+        const data = await beatPost(
+            "/wav/listWavs",
+            {
+                email: BEAT_SELLER_EMAIL,
+                emailUser: userEmail
+            }
+        );
+
+        displayBeats(
+            data.files,
+            BEAT_SELLER_EMAIL,
+            userEmail
+        );
+
+    } catch (error) {
+
+        console.error("Error loading beats:", error);
+
+        container.textContent =
+            "Could not load beats.";
+    }
+}
+
+
+// ============================================================
+// DISPLAY BEATS
+// ============================================================
+
+function displayBeats(files, sellerEmail, userEmail) {
+
+    const container = document.getElementById(
+        "beatsContainer"
+    );
+
+    if (!container) {
+        return;
+    }
+
+    container.replaceChildren();
 
     if (!Array.isArray(files) || files.length === 0) {
-        container.textContent = "No beats available.";
+
+        container.textContent =
+            "No beats available.";
+
         return;
     }
 
     files.forEach(file => {
 
         if (!file.filename || !file.bmpStored) {
-           console.warn("Skipping invalid beat:", file);
-           return;
+
+            console.warn(
+                "Skipping invalid beat:",
+                file
+            );
+
+            return;
         }
 
+        // ----------------------------------------------------
+        // CARD
+        // ----------------------------------------------------
+
         const card = document.createElement("div");
+
         card.className = "beat-card";
 
-        // WAV STORED NAME
-        const storedName = email + "__" + file.filename;
 
-        // WAV STREAM URL
+        // ----------------------------------------------------
+        // WAV URL
+        // ----------------------------------------------------
+
+        const storedName =
+            sellerEmail + "__" + file.filename;
+
         const streamUrl =
             BACKEND_URL +
             "/wav/stream/" +
@@ -82,7 +237,11 @@ function displayBeats(files, email, userEmail) {
             "?email=" +
             encodeURIComponent(userEmail);
 
-        // BMP STREAM URL
+
+        // ----------------------------------------------------
+        // BMP URL
+        // ----------------------------------------------------
+
         const bmpUrl =
             BACKEND_URL +
             "/wav/stream-bmp/" +
@@ -90,67 +249,153 @@ function displayBeats(files, email, userEmail) {
             "?email=" +
             encodeURIComponent(userEmail);
 
+
+        // ----------------------------------------------------
         // IMAGE
+        // ----------------------------------------------------
+
         const image = document.createElement("img");
 
         image.src = bmpUrl;
         image.className = "beat-image";
-        image.alt = file.filename || "Beat cover";
+        image.alt = file.filename;
         image.loading = "lazy";
 
+
+        // ----------------------------------------------------
         // TITLE
+        // ----------------------------------------------------
+
         const title = document.createElement("p");
 
-        title.textContent = file.filename || "Untitled Beat";
+        title.textContent = file.filename;
 
+
+        // ----------------------------------------------------
         // GENRE
+        // ----------------------------------------------------
+
         const genre = document.createElement("p");
 
         genre.textContent = file.genre || "";
 
+
+        // ----------------------------------------------------
         // DURATION
+        // ----------------------------------------------------
+
         const duration = document.createElement("p");
 
         duration.textContent = file.duration || "";
 
+
+        // ----------------------------------------------------
         // PRICE
+        // ----------------------------------------------------
+
         const price = document.createElement("p");
 
-        price.textContent = "$" + Number(file.price).toFixed(2);
+        const numericPrice = Number(file.price);
 
+        price.textContent =
+            Number.isFinite(numericPrice)
+                ? "$" + numericPrice.toFixed(2)
+                : "Price unavailable";
+
+
+        // ----------------------------------------------------
         // AUDIO PLAYER
+        // ----------------------------------------------------
+
         const audio = document.createElement("audio");
 
         audio.controls = true;
         audio.preload = "none";
         audio.src = streamUrl;
 
-        // Track streaming time
-        setupStreamTracking(audio, userEmail);
+        setupStreamTracking(
+            audio,
+            userEmail
+        );
 
+
+        // ----------------------------------------------------
+        // ONLY ONE AUDIO PLAYER AT A TIME
+        // ----------------------------------------------------
+
+        audio.addEventListener("play", () => {
+
+            document.querySelectorAll(
+                ".beat-card audio"
+            ).forEach(otherAudio => {
+
+                if (otherAudio !== audio) {
+                    otherAudio.pause();
+                }
+            });
+        });
+
+
+        // ----------------------------------------------------
         // BUY BUTTON
+        // ----------------------------------------------------
+
         const buyButton = document.createElement("button");
 
         buyButton.textContent = "Buy Beat";
         buyButton.className = "buy-beat-button";
 
+        buyButton.disabled =
+            !Number.isFinite(numericPrice);
+
+
         buyButton.addEventListener("click", async () => {
 
-           buyButton.disabled = true;
-           buyButton.textContent = "Processing...";
+            if (
+                beatPaymentBusy ||
+                beatCheckoutLoading ||
+                beatPaymentReturnBusy
+            ) {
+                return;
+            }
 
-           try {
-              await buyBeat(file, email, userEmail);
-           } catch (error) {
-              console.error("Purchase failed:", error);
-              alert("Purchase failed: " + error.message);
-           } finally {
-              buyButton.disabled = false;
-              buyButton.textContent = "Buy Beat";
-           }
+            buyButton.disabled = true;
+            buyButton.textContent = "Processing...";
+
+            try {
+
+                await buyBeat(
+                    file,
+                    sellerEmail,
+                    userEmail
+                );
+
+            } catch (error) {
+
+                console.error(
+                    "Could not open checkout:",
+                    error
+                );
+
+                alert(
+                    "Could not open checkout: " +
+                    error.message
+                );
+
+            } finally {
+
+                buyButton.disabled =
+                    !Number.isFinite(numericPrice);
+
+                buyButton.textContent = "Buy Beat";
+            }
         });
 
-        // ADD TO CARD
+
+        // ----------------------------------------------------
+        // BUILD CARD
+        // ----------------------------------------------------
+
         card.appendChild(image);
         card.appendChild(title);
         card.appendChild(genre);
@@ -163,54 +408,74 @@ function displayBeats(files, email, userEmail) {
     });
 }
 
+
+// ============================================================
+// STREAMING TIME TRACKING
+// ============================================================
+
 function setupStreamTracking(audio, userEmail) {
 
     let lastUpdate = 0;
     let pendingSeconds = 0;
+
     let updating = false;
     let stopped = false;
 
+
     audio.addEventListener("play", () => {
+
+        if (stopped) {
+            audio.pause();
+            return;
+        }
+
         lastUpdate = performance.now();
     });
+
 
     audio.addEventListener("pause", () => {
         lastUpdate = 0;
     });
 
+
     audio.addEventListener("ended", () => {
         lastUpdate = 0;
     });
 
+
     audio.addEventListener("timeupdate", async () => {
 
         if (audio.paused || stopped) {
-           return;
+            return;
         }
 
         const now = performance.now();
 
         if (!lastUpdate) {
-           lastUpdate = now;
-           return;
+
+            lastUpdate = now;
+            return;
         }
 
         const elapsed = Math.min(
-           (now - lastUpdate) / 1000,
-           5
+            (now - lastUpdate) / 1000,
+            5
         );
 
         lastUpdate = now;
+
         pendingSeconds += elapsed;
 
         if (updating) {
-           return;
+            return;
         }
 
-        const addedTime = Math.floor(pendingSeconds);
+        const addedTime = Math.floor(
+            pendingSeconds
+        );
 
         if (addedTime < 1) {
-           return;
+            return;
         }
 
         pendingSeconds -= addedTime;
@@ -219,167 +484,513 @@ function setupStreamTracking(audio, userEmail) {
 
         try {
 
-            const response = await fetch(
-                BACKEND_URL + "/wav/updateStreamTime",
+            const data = await beatPost(
+                "/wav/updateStreamTime",
                 {
-                    method: "POST",
-                    credentials: "include",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify({
-                        email: userEmail,
-                        addedTime
-                    })
+                    email: userEmail,
+                    addedTime: addedTime
                 }
             );
 
-            const data = await response.json();
+            const streamTime = Number(
+                data.streamTime
+            );
 
-            if (!response.ok || !data.success) {
+            const storedTotal = sessionStorage.getItem(
+                "totalStreamTime"
+            );
+
+            if (storedTotal === null) {
+
                 throw new Error(
-                    data.error || "Could not update streaming time"
+                    "totalStreamTime missing from login session"
                 );
             }
 
-            const streamTime = Number(data.streamTime);
+            const totalStreamTime = Number(
+                storedTotal
+            );
 
-            const storedTotal = sessionStorage.getItem("totalStreamTime");
+            if (
+                !Number.isFinite(streamTime) ||
+                !Number.isFinite(totalStreamTime)
+            ) {
 
-            if (storedTotal === null) {
-               console.error("totalStreamTime missing from login session");
-               audio.pause();
-               return;
-            }
-
-            const totalStreamTime = Number(storedTotal);
-
-            if (!Number.isFinite(streamTime) ||
-               !Number.isFinite(totalStreamTime)) {
-               console.error("Invalid streaming time values");
-               audio.pause();
-               return;
+                throw new Error(
+                    "Invalid streaming time values"
+                );
             }
 
             if (streamTime >= totalStreamTime) {
 
-               stopped = true;
-               audio.pause();
+                stopped = true;
 
-               alert("You've reached your streaming limit.");
+                audio.pause();
+
+                alert(
+                    "You've reached your streaming limit."
+                );
             }
 
-            } catch (error) {
+        } catch (error) {
 
             audio.pause();
 
-            console.error("Stream tracking failed:", error);
+            // Keep failed time available for retry.
+            pendingSeconds += addedTime;
+
+            console.error(
+                "Stream tracking failed:",
+                error
+            );
 
         } finally {
+
             updating = false;
         }
     });
 }
 
-async function buyBeat(file, sellerEmail, userEmail) {
 
-    // STEP 1: Get customer ID
-    const customerResponse = await fetch(
-        BACKEND_URL + "/payment/getCustomerId",
-        {
-            method: "POST",
-            credentials: "include",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                email: userEmail
-            })
-        }
+// ============================================================
+// CHECKOUT CLEANUP
+// ============================================================
+
+function resetBeatCheckoutUI() {
+
+    if (beatPaymentElement) {
+
+        beatPaymentElement.unmount();
+
+        beatPaymentElement = null;
+    }
+
+    beatCheckoutElements = null;
+    currentBeatPurchase = null;
+
+    const checkout = document.getElementById(
+        "beatCheckout"
     );
 
-    const customerData = await customerResponse.json();
+    if (checkout) {
+        checkout.hidden = true;
+    }
 
-    if (!customerResponse.ok ||
-        !customerData.success ||
-        !customerData.customerId) {
+    setBeatPaymentError("");
+}
+
+
+function closeBeatCheckout() {
+
+    if (
+        beatPaymentBusy ||
+        beatCheckoutLoading ||
+        beatPaymentCompleted ||
+        beatPaymentReturnBusy
+    ) {
+        return;
+    }
+
+    resetBeatCheckoutUI();
+}
+
+
+// ============================================================
+// OPEN BEAT CHECKOUT
+// ============================================================
+
+async function buyBeat(file, sellerEmail, userEmail) {
+
+    if (
+        beatPaymentBusy ||
+        beatCheckoutLoading ||
+        beatPaymentReturnBusy
+    ) {
+        return;
+    }
+
+    if (beatPaymentCompleted) {
 
         throw new Error(
-            customerData.error || "Could not retrieve customer ID"
+            "Your previous payment succeeded, " +
+            "but the purchase is still being processed."
         );
     }
 
-    // STEP 2: Calculate amount in cents
-    const amount = Math.round(Number(file.price) * 100);
+    // Do not overwrite recovery information from an
+    // existing purchase.
+    const existingPurchase = sessionStorage.getItem(
+        PENDING_BEAT_PURCHASE_KEY
+    );
 
-    if (!Number.isSafeInteger(amount) || amount < 50) {
-        throw new Error("Invalid beat price");
+    if (existingPurchase) {
+
+        throw new Error(
+            "You have a pending purchase. " +
+            "Please complete or resolve it first."
+        );
     }
 
-    // STEP 3: Create PaymentIntent
-    const paymentResponse = await fetch(
-        BACKEND_URL + "/payment/paymentIntent",
-        {
-            method: "POST",
-            credentials: "include",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
+    beatCheckoutLoading = true;
+
+    let paymentCreated = false;
+
+    try {
+
+        resetBeatCheckoutUI();
+
+        if (
+            !file ||
+            !file.filename ||
+            !sellerEmail ||
+            !userEmail
+        ) {
+
+            throw new Error(
+                "Missing purchase information"
+            );
+        }
+
+        const amount = Math.round(
+            Number(file.price) * 100
+        );
+
+        if (
+            !Number.isSafeInteger(amount) ||
+            amount < 50
+        ) {
+
+            throw new Error(
+                "Invalid beat price"
+            );
+        }
+
+
+        // ----------------------------------------------------
+        // STEP 1: GET CUSTOMER ID
+        // ----------------------------------------------------
+
+        const customerData = await beatPost(
+            "/payment/getCustomerId",
+            {
+                email: userEmail
+            }
+        );
+
+        if (!customerData.customerId) {
+
+            throw new Error(
+                "Could not retrieve customer ID"
+            );
+        }
+
+
+        // ----------------------------------------------------
+        // STEP 2: CREATE PAYMENT INTENT
+        // ----------------------------------------------------
+
+        const paymentData = await beatPost(
+            "/payment/paymentIntent",
+            {
                 customerId: customerData.customerId,
                 amount: amount,
                 email: userEmail,
-                seller: sellerEmail
-            })
-        }
-    );
-
-    const paymentData = await paymentResponse.json();
-
-    if (!paymentResponse.ok || !paymentData.success) {
-        throw new Error(
-            paymentData.error || "Could not create payment"
+                seller: sellerEmail,
+                filename: file.filename
+            }
         );
-    }
 
-    // STEP 4: Confirm payment using Stripe.js
-    const checkoutElements = stripe.elements({
-       clientSecret: paymentData.clientSecret,
-       customerSessionClientSecret:
-           paymentData.customerSessionClientSecret,
+        if (
+            !paymentData.clientSecret ||
+            !paymentData.paymentId
+        ) {
 
-       appearance: {
-           theme: "night"
-       }
-   });
+            throw new Error(
+                "Missing Stripe checkout credentials"
+            );
+        }
 
-   const paymentElement = checkoutElements.create("payment", {
-       layout: "accordion"
-   });
 
-   paymentElement.mount("#beatPaymentElement");
+        // ----------------------------------------------------
+        // STEP 3: STORE PURCHASE
+        // ----------------------------------------------------
 
-    if (result.error) {
-        throw new Error(result.error.message);
-    }
+        currentBeatPurchase = {
 
-    if (result.paymentIntent?.status === "succeeded") {
+            file: {
+                filename: file.filename,
+                price: file.price
+            },
 
-    const paymentId = result.paymentIntent.id;
+            sellerEmail: sellerEmail,
+            userEmail: userEmail,
 
-    await retrievePurchasedBeat(
-        file,
-        sellerEmail,
-        userEmail,
-        paymentId
-    );
+            paymentId: paymentData.paymentId,
 
-    alert("Payment successful!");
+            // No payment confirmation has been attempted yet.
+            confirmationStarted: false
+        };
 
-    } else {
-        throw new Error("Payment has not completed");
+        savePendingBeatPurchase(
+            currentBeatPurchase
+        );
+
+        paymentCreated = true;
+
+
+        // ----------------------------------------------------
+        // STEP 4: INITIALIZE STRIPE
+        // ----------------------------------------------------
+
+        const elementsOptions = {
+
+            clientSecret: paymentData.clientSecret,
+
+            appearance: {
+                theme: "night"
+            }
+        };
+
+        if (paymentData.customerSessionClientSecret) {
+
+            elementsOptions.customerSessionClientSecret =
+                paymentData.customerSessionClientSecret;
+        }
+
+        beatCheckoutElements = stripe.elements(
+            elementsOptions
+        );
+
+        beatPaymentElement = beatCheckoutElements.create(
+            "payment",
+            {
+                layout: "accordion"
+            }
+        );
+
+
+        // ----------------------------------------------------
+        // STEP 5: SHOW CHECKOUT
+        // ----------------------------------------------------
+
+        const checkout = document.getElementById(
+            "beatCheckout"
+        );
+
+        const checkoutName = document.getElementById(
+            "checkoutBeatName"
+        );
+
+        if (!checkout || !checkoutName) {
+
+            throw new Error(
+                "Checkout HTML elements not found"
+            );
+        }
+
+        checkoutName.textContent =
+            file.filename +
+            " - $" +
+            Number(file.price).toFixed(2);
+
+        setBeatPaymentError("");
+
+        checkout.hidden = false;
+
+        beatPaymentElement.mount(
+            "#beatPaymentElement"
+        );
+
+        checkout.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+
+    } catch (error) {
+
+        console.error(
+            "buyBeat failed:",
+            error
+        );
+
+        resetBeatCheckoutUI();
+
+        // Preserve the PaymentIntent information if one
+        // was already created. It may need to be recovered.
+        if (!paymentCreated) {
+            clearPendingBeatPurchase();
+        }
+
+        throw error;
+
+    } finally {
+
+        beatCheckoutLoading = false;
     }
 }
+
+
+// ============================================================
+// CONFIRM BEAT PURCHASE
+// ============================================================
+
+async function confirmBeatPurchase(event) {
+
+    event.preventDefault();
+
+    if (beatPaymentCompleted) {
+
+        setBeatPaymentError(
+            "Payment already succeeded. " +
+            "Please wait for your purchase."
+        );
+
+        return;
+    }
+
+    if (
+        beatPaymentBusy ||
+        beatPaymentReturnBusy ||
+        !beatCheckoutElements ||
+        !currentBeatPurchase
+    ) {
+        return;
+    }
+
+    const button = document.getElementById(
+        "confirmBeatPayment"
+    );
+
+    beatPaymentBusy = true;
+
+    if (button) {
+
+        button.disabled = true;
+        button.textContent = "Processing...";
+    }
+
+    setBeatPaymentError("");
+
+    let paymentSucceeded = false;
+
+    try {
+
+        // Mark confirmation as started before contacting Stripe.
+        // This prevents an uncertain payment from being
+        // accidentally replaced by another checkout.
+        currentBeatPurchase.confirmationStarted = true;
+
+        savePendingBeatPurchase(
+            currentBeatPurchase
+        );
+
+        const result = await stripe.confirmPayment({
+
+            elements: beatCheckoutElements,
+
+            confirmParams: {
+
+                return_url:
+                    window.location.origin +
+                    window.location.pathname
+            },
+
+            redirect: "if_required"
+        });
+
+        if (result.error) {
+
+            // Stripe returned an explicit confirmation error.
+            // The user may correct the payment information.
+            currentBeatPurchase.confirmationStarted = false;
+
+            savePendingBeatPurchase(
+                currentBeatPurchase
+            );
+
+            throw new Error(
+                result.error.message
+            );
+        }
+
+        const paymentIntent = result.paymentIntent;
+
+        if (paymentIntent?.status === "succeeded") {
+
+            paymentSucceeded = true;
+
+            beatPaymentCompleted = true;
+
+            const purchase = currentBeatPurchase;
+
+            await retrievePurchasedBeat(
+                purchase.file,
+                purchase.sellerEmail,
+                purchase.userEmail,
+                paymentIntent.id
+            );
+
+            clearPendingBeatPurchase();
+
+            resetBeatCheckoutUI();
+
+            beatPaymentCompleted = false;
+
+            alert(
+                "Payment successful!"
+            );
+
+        } else {
+
+            setBeatPaymentError(
+                "Payment status: " +
+                (paymentIntent?.status || "unknown") +
+                ". Please wait for confirmation."
+            );
+        }
+
+    } catch (error) {
+
+        console.error(
+            "Beat payment error:",
+            error
+        );
+
+        if (paymentSucceeded) {
+
+            setBeatPaymentError(
+                "Payment succeeded, but your download " +
+                "is not ready. Do not pay again. " +
+                "Please contact support if the purchase " +
+                "does not appear."
+            );
+
+        } else {
+
+            setBeatPaymentError(
+                error.message
+            );
+        }
+
+    } finally {
+
+        beatPaymentBusy = false;
+
+        if (button) {
+
+            button.disabled = beatPaymentCompleted;
+
+            button.textContent = beatPaymentCompleted
+                ? "Payment Received"
+                : "Pay Now";
+        }
+    }
+}
+
+
+// ============================================================
+// RETRIEVE PURCHASED BEAT
+// ============================================================
 
 async function retrievePurchasedBeat(
     file,
@@ -388,38 +999,282 @@ async function retrievePurchasedBeat(
     paymentId
 ) {
 
-    const response = await fetch(
-        BACKEND_URL + "/payment/purchaseWav",
-        {
-            method: "POST",
-            credentials: "include",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                sellerEmail,
-                buyerEmail,
-                filename: file.filename,
-                paymentId
-            })
-        }
-    );
+    if (
+        !file?.filename ||
+        !sellerEmail ||
+        !buyerEmail ||
+        !paymentId
+    ) {
 
-    const data = await response.json();
-
-    if (!response.ok || !data.success) {
         throw new Error(
-            data.error || "Could not retrieve purchased beat"
+            "Missing purchase fulfillment information"
         );
     }
 
-    displayPurchasedBeat({
-        filename: file.filename,
-        price: file.price,
-        sellerEmail,
-        date: Date.now(),
-        downloadUrl: data.downloadUrl
-    });
+    const data = await beatPost(
+        "/payment/purchaseWav",
+        {
+            sellerEmail: sellerEmail,
+            buyerEmail: buyerEmail,
+            filename: file.filename,
+            paymentId: paymentId
+        }
+    );
+
+    if (!data.downloadUrl) {
+
+        throw new Error(
+            "Could not retrieve purchased beat"
+        );
+    }
+
+    if (typeof displayPurchasedBeat === "function") {
+
+        displayPurchasedBeat({
+
+            filename: file.filename,
+            price: file.price,
+            sellerEmail: sellerEmail,
+
+            date: Date.now(),
+
+            downloadUrl: data.downloadUrl
+        });
+
+    } else {
+
+        console.warn(
+            "displayPurchasedBeat() is not available"
+        );
+    }
 
     return data.downloadUrl;
+}
+
+
+// ============================================================
+// HANDLE STRIPE PAYMENT RETURN
+// ============================================================
+
+async function handleBeatPaymentReturn() {
+
+    const params = new URLSearchParams(
+        window.location.search
+    );
+
+    const paymentId = params.get(
+        "payment_intent"
+    );
+
+    const clientSecret = params.get(
+        "payment_intent_client_secret"
+    );
+
+    if (!paymentId || !clientSecret) {
+        return;
+    }
+
+    const storedPurchase = getPendingBeatPurchase();
+
+    if (!storedPurchase) {
+
+        console.warn(
+            "No pending beat purchase found"
+        );
+
+        return;
+    }
+
+    if (beatPaymentReturnBusy) {
+        return;
+    }
+
+    beatPaymentReturnBusy = true;
+
+    try {
+
+        if (storedPurchase.paymentId !== paymentId) {
+
+            throw new Error(
+                "Payment does not match pending purchase"
+            );
+        }
+
+        const result = await stripe.retrievePaymentIntent(
+            clientSecret
+        );
+
+        if (result.error) {
+
+            throw new Error(
+                result.error.message
+            );
+        }
+
+        const paymentIntent = result.paymentIntent;
+
+        if (paymentIntent?.status === "succeeded") {
+
+            beatPaymentCompleted = true;
+
+            await retrievePurchasedBeat(
+                storedPurchase.file,
+                storedPurchase.sellerEmail,
+                storedPurchase.userEmail,
+                paymentId
+            );
+
+            clearPendingBeatPurchase();
+
+            resetBeatCheckoutUI();
+
+            // Remove Stripe parameters only after fulfillment.
+            const cleanUrl =
+                window.location.pathname +
+                window.location.hash;
+
+            window.history.replaceState(
+                {},
+                "",
+                cleanUrl
+            );
+
+            beatPaymentCompleted = false;
+
+            alert(
+                "Payment successful!"
+            );
+
+        } else {
+
+            console.log(
+                "Payment status:",
+                paymentIntent?.status
+            );
+
+            setBeatPaymentError(
+                "Payment status: " +
+                (paymentIntent?.status || "unknown")
+            );
+        }
+
+    } catch (error) {
+
+        console.error(
+            "Payment return error:",
+            error
+        );
+
+        setBeatPaymentError(
+            "Could not complete purchase retrieval. " +
+            "Do not pay again. " +
+            error.message
+        );
+
+    } finally {
+
+        beatPaymentReturnBusy = false;
+    }
+}
+
+
+// ============================================================
+// CANCEL CHECKOUT
+// ============================================================
+
+function cancelBeatCheckout() {
+
+    if (
+        beatPaymentBusy ||
+        beatCheckoutLoading ||
+        beatPaymentCompleted ||
+        beatPaymentReturnBusy
+    ) {
+        return;
+    }
+
+    const purchase = getPendingBeatPurchase();
+
+    // Never erase recovery information after a payment
+    // confirmation has been attempted.
+    if (purchase?.confirmationStarted) {
+
+        setBeatPaymentError(
+            "Payment confirmation was started. " +
+            "Please verify its status before starting " +
+            "another purchase."
+        );
+
+        return;
+    }
+
+    closeBeatCheckout();
+
+    clearPendingBeatPurchase();
+}
+
+
+// ============================================================
+// INITIALIZE BEAT PAYMENT EVENTS
+// ============================================================
+
+function initializeBeatPayments() {
+
+    const form = document.getElementById(
+        "beatPaymentForm"
+    );
+
+    const cancelButton = document.getElementById(
+        "cancelBeatPayment"
+    );
+
+    if (form) {
+
+        form.addEventListener(
+            "submit",
+            confirmBeatPurchase
+        );
+
+    } else {
+
+        console.warn(
+            "beatPaymentForm not found"
+        );
+    }
+
+    if (cancelButton) {
+
+        cancelButton.addEventListener(
+            "click",
+            cancelBeatCheckout
+        );
+
+    } else {
+
+        console.warn(
+            "cancelBeatPayment not found"
+        );
+    }
+
+    // Restore the payment return after Stripe redirects
+    // the browser back to this page.
+    handleBeatPaymentReturn();
+}
+
+
+// ============================================================
+// START
+// ============================================================
+
+if (document.readyState === "loading") {
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        initializeBeatPayments,
+        { once: true }
+    );
+
+} else {
+
+    initializeBeatPayments();
 }
