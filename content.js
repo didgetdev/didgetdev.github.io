@@ -75,7 +75,9 @@ function displayBeats(files,sellerEmail,userEmail){
         container.textContent='No beats available.';
         return
     }
-    files.forEach(file=>{
+    files
+    .filter(file => file.purchased === false)
+    .forEach(file => {
         if(!file.filename||!file.bmpStored)return;const card=document.createElement('div');card.className='beat-card';const name=sellerEmail+'__'+file.filename;const wav=BACKEND_URL+'/wav/stream/'+encodeURIComponent(name)+'?email='+encodeURIComponent(userEmail);const bmp=BACKEND_URL+'/wav/stream-bmp/'+encodeURIComponent(file.bmpStored)+'?email='+encodeURIComponent(userEmail);const image=document.createElement('img');image.src=bmp;image.className='beat-image';image.alt=file.filename;image.loading='lazy';card.append(image);for(const text of [file.filename,file.genre||'',file.duration||'',Number.isFinite(Number(file.price))?'$'+Number(file.price).toFixed(2):'Price unavailable']){
             const p=document.createElement('p');p.textContent=text;card.append(p)
         }
