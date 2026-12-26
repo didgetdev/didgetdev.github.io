@@ -56,37 +56,51 @@ body{
     padding:12px;
     cursor:pointer
 }
-.dropdown-menu{
-    display:none;
-    position:absolute;
-    top:45px;
-    left:0;
-    background:#111418;
-    border:1px solid #343a40;
-    min-width:170px;
-    padding:6px
+.dropdown-menu {
+    display: none;
+    position: absolute;
+
+    top: 45px;
+    left: 0;
+
+    width: 100px;
+    min-width: unset;
+
+    background: rgba(17, 20, 24, 0.65);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+
+    border: none;
+    border-radius: 10px;
+
+    padding: 5px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
 }
-.dropdown-menu.open{
-    display:block
+
+.dropdown-menu.open {
+    display: block;
 }
+
 .dropdown-menu button {
     display: block;
     width: 100%;
-    text-align: left;
 
     background: transparent;
     color: #d0d5da;
 
     border: none;
-    border-radius: 5px;
+    border-radius: 6px;
 
-    padding: 12px;
+    padding: 10px 8px;
+    text-align: left;
+
+    font-size: 13px;
     cursor: pointer;
 }
 
 .dropdown-menu button:hover,
 .dropdown-menu button.active {
-    background: #252b31;
+    background: rgba(255, 255, 255, 0.08);
 }
 #googleLoginHome{
     display:flex;
