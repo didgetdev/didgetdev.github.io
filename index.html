@@ -107,6 +107,12 @@ body{
     display:flex;
     justify-content:center
 }
+.loginStatus {
+    display: block;
+    color: #d0d5da;
+    text-align: center;
+    margin-top: 15px;
+}
 #accountLoggedIn{
     margin-top:25px
 }
@@ -502,8 +508,16 @@ async function post(path,body){
     }
     );
     const d=await r.json();
-    if(!r.ok||!d.success)throw Error(d.error||'Request failed');
-    return d
+    if (!r.ok || !d.success) {
+
+       const error = new Error(
+           d.error || "Request failed"
+       );
+
+       error.reason = d.reason;
+
+       throw error;
+    }
 }
 const GOOGLE_CLIENT_ID='1022688093725-624au82j6lqcb3bo8jf1n2kdqqgcprjh.apps.googleusercontent.com';
 function initializeGoogle(){
@@ -553,8 +567,21 @@ async function handleGoogleLogin(response){
         status.textContent='';
         showTab('account')
     }
-    catch(e){
-        status.textContent='Login failed: '+e.message
+    catch (error) {
+
+       console.error("Google login failed:", error);
+
+       status.style.display = "block";
+
+       if (error.reason === "user_already_logged_in") {
+
+          status.textContent = "Already Signed-In";
+
+       } else {
+
+          status.textContent =
+              "Login failed: " + error.message;
+         }
     }
 }
 async function logoutGoogle(){
