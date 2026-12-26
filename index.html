@@ -297,21 +297,46 @@ button:disabled{
    <div id="beatsContainer">
    </div>
   </section>
-  <div class="content" id="google">
-   <div class="spacer3">
-   </div>
-   <p>
-    <img alt="Magic Beats" height="60" src="https://didgetsphere.com/MagicBeats/header.png" style="border-radius:20px;vertical-align:middle" width="60"/>
-    <a href="https://play.google.com/store/apps/details?id=com.didgetsphere.magicbeats" rel="noopener noreferrer" style="color:lightgray" target="_blank">
-     Magic Beats
+  <div id="google" class="content">
+
+    <div class="spacer3"></div>
+
+    <p style="display:flex; justify-content:center; align-items:center; gap:12px;">
+
+        <img
+            src="https://didgetsphere.com/MagicBeats/header.png"
+            width="60"
+            height="60"
+            alt="Magic Beats"
+            style="width:60px; height:60px; border-radius:20px;"
+        >
+
+        <a
+            href="https://play.google.com/store/apps/details?id=com.didgetsphere.magicbeats"
+            target="_blank"
+            rel="noopener noreferrer"
+            style="color:lightgray; text-decoration:underline; text-underline-offset:5px;"
+        >
+            Magic Beats
+        </a>
+
+    </p>
+
+</div>
+<div id="contact" class="content">
+
+    <div class="spacer3"></div>
+
+    <a
+        href="mailto:developer@didgetsphere.com"
+        style="color:lightgray;"
+    >
+        developer@didgetsphere.com
     </a>
-   </p>
-  </div>
-  <div class="content" id="contact">
-   <a href="mailto:developer@didgetsphere.com" style="color:lightgray">
-    developer@didgetsphere.com
-   </a>
-  </div>
+
+    <div class="spacer2"></div>
+
+</div>
   <div class="terms-overlay" hidden="" id="termsPopup">
    <div class="terms-box">
     <h2>
@@ -414,7 +439,7 @@ function animate(){
     ctx.fillStyle=gradient;
     ctx.fillRect(0,0,width,height);
     particles.forEach((p,i)=>{
-        p.z-=.005*p.speed;if(p.z<=.1){
+        p.z-=.003*p.speed;if(p.z<=.1){
             particles[i]=particle();return
         }
         const perspective=1/(p.z+.2),x=width/2+p.x*width*.35*perspective,y=height/2+p.y*height*.35*perspective;if(x<0||x>width||y<0||y>height)return;ctx.font=`${Math.min(32,15*perspective)}px monospace`;ctx.fillStyle=`rgba(190,200,210,${Math.min(.95,.12+perspective*.7)})`;ctx.fillText(p.char,x,y)
