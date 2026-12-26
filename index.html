@@ -1109,6 +1109,7 @@ function showTermsPopup() {
             BACKEND_URL + "/payment/listPaymentMethods",
             {
                 method: "POST",
+                credentials: "include",
                 headers: {
                     "Content-Type": "application/json"
                 },
@@ -1186,6 +1187,7 @@ async function removeCard() {
             BACKEND_URL + "/payment/deletePaymentMethod",
             {
                 method: "POST",
+                credentials: "include",
                 headers: {
                     "Content-Type": "application/json"
                 },
@@ -1227,6 +1229,7 @@ async function addCard() {
             BACKEND_URL + "/payment/createSetupIntent",
             {
                 method: "POST",
+                credentials: "include",
                 headers: {
                     "Content-Type": "application/json"
                 },
@@ -1278,6 +1281,7 @@ async function addCard() {
             BACKEND_URL + "/payment/setDefaultPaymentMethod",
             {
                 method: "POST",
+                credentials: "include",
                 headers: {
                     "Content-Type": "application/json"
                 },
@@ -1328,16 +1332,43 @@ function showPurchasedContent() {
 
     const details = document.getElementById("purchasedDetails");
 
-    details.replaceChildren();
+    if (!details.hasChildNodes()) {
 
-    const title = document.createElement("h3");
-    title.textContent = "Purchased Content";
+        const title = document.createElement("h3");
+        title.textContent = "Purchased Content";
 
-    const description = document.createElement("p");
-    description.textContent = "Your purchased beats will appear here.";
+        const description = document.createElement("p");
+        description.textContent = "Your purchased beats will appear here.";
 
-    details.append(title, description);
+        details.append(title, description);
+    }
 }
+
+function displayPurchasedBeat(purchase) {
+
+    const details = document.getElementById("purchasedDetails");
+
+    if (!details) {
+        return;
+    }
+
+    const card = document.createElement("div");
+    card.className = "beat-card";
+
+    const title = document.createElement("p");
+    title.textContent = purchase.filename;
+
+    const download = document.createElement("a");
+    download.href = purchase.downloadUrl;
+    download.textContent = "Download WAV";
+    download.target = "_blank";
+    download.rel = "noopener noreferrer";
+    download.style.color = "white";
+
+    card.append(title, download);
+    details.appendChild(card);
+}
+  
 </script>
 
 <script src="content.js"></script>
