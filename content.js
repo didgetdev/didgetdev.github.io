@@ -450,10 +450,16 @@ document.getElementById("streamingPaymentForm")
         }
 });
 async function completeStreamingPurchase(paymentId) {
+    const email = sessionStorage.getItem("userEmail");
 
+    if (!email) {
+        throw Error("User not logged in");
+    }
+    
     const result = await post(
         "/account/setTotalStreamTime",
         {
+            email,
             paymentId
         }
     );
