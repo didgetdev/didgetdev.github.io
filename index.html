@@ -269,6 +269,11 @@ button:disabled{
      </button>
      <div class="spacer2">
      </div>
+     <button onclick="showStreaming()">
+      Streaming
+     </button>
+     <div class="spacer2">
+     </div>
      <button onclick="showPurchasedContent()">
       Purchased Content
      </button>
@@ -310,6 +315,52 @@ button:disabled{
        >
            Save Card
        </button>
+
+    </div>
+
+    <div id="streamingSection" hidden>
+
+    <p>
+        Total Streaming Time:
+        <span id="totalStreamingTime">0</span> seconds
+    </p>
+
+    <p>
+        Streamed Time:
+        <span id="streamedTime">0</span> seconds
+    </p>
+
+    <h3>Purchase Streaming Time</h3>
+
+    <button onclick="buyStreamingTime(1200)">
+        1200 seconds - $4.99
+    </button>
+
+    <button onclick="buyStreamingTime(2500)">
+        2500 seconds - $8.99
+    </button>
+
+    <button onclick="buyStreamingTime(5000)">
+        5000 seconds - $14.99
+    </button>
+
+    <div id="streamingCheckout" hidden>
+        <h3>Complete Payment</h3>
+
+        <form id="streamingPaymentForm">
+            <div id="streamingPaymentElement"></div>
+
+            <p id="streamingPaymentError"></p>
+
+            <button type="submit">
+                Pay
+            </button>
+        </form>
+
+        <button type="button" onclick="closeStreamingCheckout()">
+            Cancel
+        </button>
+    </div>
 
     </div>
      
@@ -564,6 +615,7 @@ async function handleGoogleLogin(response){
         sessionStorage.setItem('userEmail',login.email);
         startSessionHeartbeat();
         sessionStorage.setItem('totalStreamTime',String(login.totalStreamTime));
+        sessionStorage.setItem('streamTime',String(login.streamTime));
         document.getElementById('accountEmail').textContent=login.email;
         document.getElementById('googleLoginHome').hidden=true;
         document.getElementById('signOutButton').style.display='block';
@@ -598,6 +650,7 @@ async function logoutGoogle(){
         loggedInEmail=null;
         sessionStorage.removeItem('userEmail');
         sessionStorage.removeItem('totalStreamTime');
+        sessionStorage.removeItem('streamTime');
         document.getElementById('accountEmail').textContent='';
         document.getElementById('accountDetails').replaceChildren();
         document.getElementById('purchasedDetails').replaceChildren();
@@ -740,11 +793,34 @@ function showAddCardForm() {
 
     document.getElementById("addCardSection").hidden = false;
 }
+function showStreaming() {
+
+    document.getElementById("accountMain").hidden = true;
+    document.getElementById("paymentMethods").hidden = true;
+    document.getElementById("purchasedContent").hidden = true;
+
+    document.getElementById("streamingSection").hidden = false;
+
+    updateStreamingDisplay();
+}
 async function showPurchasedContent(){
     document.getElementById('buttons').hidden=true;
     document.getElementById('paymentMethods').hidden=true;
     document.getElementById('purchasedContent').hidden=false;
     await loadPurchasedContent()
+}
+function updateStreamingDisplay() {
+
+    const total = Number(
+        sessionStorage.getItem("totalStreamTime") || 0
+    );
+
+    const streamed = Number(
+        sessionStorage.getItem("streamTime") || 0
+    );
+
+    document.getElementById("totalStreamingTime").textContent = total;
+    document.getElementById("streamedTime").textContent = streamed;
 }
 async function loadPurchasedContent(){
     const details=document.getElementById('purchasedDetails'),status=document.getElementById('purchasedStatus');
