@@ -561,6 +561,7 @@ async function handleGoogleLogin(response){
         );
         loggedInEmail=login.email;
         sessionStorage.setItem('userEmail',login.email);
+        startSessionHeartbeat();
         sessionStorage.setItem('totalStreamTime',String(login.totalStreamTime));
         document.getElementById('accountEmail').textContent=login.email;
         document.getElementById('googleLoginHome').hidden=true;
@@ -607,6 +608,29 @@ async function logoutGoogle(){
     catch(e){
         alert('Could not sign out: '+e.message)
     }
+    stopSessionHeartbeat();
+}
+function restoreGoogleSession() {
+    const email = sessionStorage.getItem('userEmail');
+
+    if (!email) return;
+
+    // Restore logged-in email
+    loggedInEmail = email;
+
+    // Restore account UI
+    document.getElementById('accountEmail').textContent = email;
+    document.getElementById('googleLoginHome').hidden = true;
+    document.getElementById('signOutButton').style.display = 'block';
+
+    // Clear login status
+    const status = document.querySelector('.loginStatus');
+
+    if (status) {
+        status.textContent = '';
+    }
+    startSessionHeartbeat();
+    console.log('Restored account UI for:', email);
 }
 function showTermsPopup(){
     return new Promise(resolve=>{
@@ -772,6 +796,72 @@ function displayPurchasedBeat(p){
     }
     details.append(card)
 }
+let sessionHeartbeat = null;
+let lastActivity = Date.now();
+
+const SESSION_TIMEOUT = 30 * 60 * 1000;
+const HEARTBEAT_INTERVAL = 60 * 1000;
+
+// Track user activity
+function recordActivity() {
+    lastActivity = Date.now();
+}
+
+["click", "keydown", "pointerdown", "scroll"].forEach(event => {
+    document.addEventListener(event, recordActivity, {
+        passive: true
+    });
+});
+
+// Keep session active only while the user is active
+async function updateWebsiteSession() {
+    const email = sessionStorage.getItem("userEmail");
+
+    if (!email || document.hidden) return;
+
+    // Do not renew an inactive session
+    if (Date.now() - lastActivity >= SESSION_TIMEOUT) {
+        stopSessionHeartbeat();
+        return;
+    }
+
+    try {
+        const result = await post("/account/updateDateTime", {
+            email
+        });
+
+        if (!result.success) {
+            stopSessionHeartbeat();
+            return;
+        }
+
+        console.log("Session updated:", result.dateTime);
+
+    } catch (error) {
+        console.error("Session update failed:", error);
+    }
+}
+
+function startSessionHeartbeat() {
+    stopSessionHeartbeat();
+
+    lastActivity = Date.now();
+
+    sessionHeartbeat = setInterval(
+        updateWebsiteSession,
+        HEARTBEAT_INTERVAL
+    );
+}
+
+function stopSessionHeartbeat() {
+    if (sessionHeartbeat !== null) {
+        clearInterval(sessionHeartbeat);
+        sessionHeartbeat = null;
+    }
+}
+document.addEventListener('DOMContentLoaded', () => {
+    restoreGoogleSession();
+});
 window.addEventListener('load',initializeGoogle);
   </script>
   <script async="" defer="" src="https://accounts.google.com/gsi/client">
