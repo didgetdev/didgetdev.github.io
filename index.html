@@ -427,6 +427,7 @@ function toggleMenu(){
     document.getElementById('menuButton').setAttribute('aria-expanded',String(open));
 }
 function showTab(tabId){
+    sessionStorage.setItem('activeTab', tabId);
     document.querySelectorAll('.content').forEach(e=>e.classList.remove('active'));
     const valid=!!loggedInEmail;
     const actual=(tabId==='account'||tabId==='beats')&&!valid?'home':tabId;
@@ -630,7 +631,8 @@ function restoreGoogleSession() {
         status.textContent = '';
     }
     startSessionHeartbeat();
-    console.log('Restored account UI for:', email);
+    const activeTab = sessionStorage.getItem('activeTab') || 'account';
+    showTab(activeTab);
 }
 function showTermsPopup(){
     return new Promise(resolve=>{
