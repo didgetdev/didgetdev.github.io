@@ -216,9 +216,13 @@ function setupStreamTracking(audio,userEmail){
             const d=await beatPost('/wav/updateStreamTime',{
                 email:userEmail,addedTime
             }
-            );const total=sessionStorage.getItem('totalStreamTime');if(total===null||!Number.isFinite(Number(total))||!Number.isFinite(Number(d.streamTime)))throw Error('Invalid streaming limit');if(Number(d.streamTime)>=Number(total)){
+            );const total=sessionStorage.getItem('totalStreamTime');
+            if(total===null||!Number.isFinite(Number(total))||!Number.isFinite(Number(d.streamTime)))throw Error('Invalid streaming limit');
+            if(Number(d.streamTime)>=Number(total)){
                 stopped=true;audio.pause();alert("You've reached your streaming limit.")
             }
+            sessionStorage.setItem("streamTime",String(d.streamTime));
+            updateStreamingDisplay();
         }
         catch(e){
             pendingSeconds+=addedTime;audio.pause();console.error('Stream tracking failed',e)
@@ -301,6 +305,184 @@ async function buyBeat(file,sellerEmail,userEmail){
     finally{
         beatCheckoutLoading=false
     }
+}
+const STREAMING_PACKAGES = {
+    1200: 499,
+    2500: 899,
+    5000: 1499
+};
+
+let streamingElements = null;
+let streamingPaymentElement = null;
+let streamingPaymentId = null;
+let streamingSeconds = 0;
+let streamingCheckoutBusy = false;
+
+async function buyStreamingTime(seconds) {
+
+    if (streamingCheckoutBusy) return;
+
+    const amount = STREAMING_PACKAGES[seconds];
+
+    if (!amount) {
+        throw Error("Invalid streaming package");
+    }
+
+    const email = sessionStorage.getItem("userEmail");
+
+    if (!email) {
+        alert("Please sign in first");
+        return;
+    }
+
+    streamingCheckoutBusy = true;
+
+    try {
+
+        const customer = await post(
+            "/payment/getCustomerId",
+            { email }
+        );
+
+        if (!customer.customerId) {
+            throw Error("Customer ID missing");
+        }
+
+        const payment = await post(
+            "/payment/paymentIntent",
+            {
+                customerId: customer.customerId,
+                amount,
+                email,
+                seller: null,
+                filename: null
+            }
+        );
+
+        if (!payment.clientSecret || !payment.paymentId) {
+            throw Error("Payment information missing");
+        }
+
+        streamingPaymentId = payment.paymentId;
+        streamingSeconds = seconds;
+
+        // Clear previous Payment Element
+        if (streamingPaymentElement) {
+            streamingPaymentElement.destroy();
+        }
+
+        const options = {
+            clientSecret: payment.clientSecret,
+            appearance: {
+                theme: "night"
+            }
+        };
+
+        if (payment.customerSessionClientSecret) {
+            options.customerSessionClientSecret =
+                payment.customerSessionClientSecret;
+        }
+
+        streamingElements = stripe.elements(options);
+
+        streamingPaymentElement =
+            streamingElements.create("payment", {
+                layout: "accordion"
+            });
+
+        document.getElementById("streamingCheckout").hidden = false;
+
+        streamingPaymentElement.mount(
+            "#streamingPaymentElement"
+        );
+
+    } catch (error) {
+
+        document.getElementById("streamingPaymentError").textContent =
+            error.message;
+
+    } finally {
+
+        streamingCheckoutBusy = false;
+    }
+}
+document.getElementById("streamingPaymentForm")
+    .addEventListener("submit", async event => {
+
+        event.preventDefault();
+
+        if (streamingCheckoutBusy || !streamingElements) {
+            return;
+        }
+
+        streamingCheckoutBusy = true;
+
+        try {
+
+            const result = await stripe.confirmPayment({
+                elements: streamingElements,
+
+                confirmParams: {
+                    return_url: window.location.href
+                },
+
+                redirect: "if_required"
+            });
+
+            if (result.error) {
+                throw Error(result.error.message);
+            }
+
+            if (result.paymentIntent?.status === "succeeded") {
+                await completeStreamingPurchase(
+                    result.paymentIntent.id
+                );
+            }
+
+        } catch (error) {
+
+            document.getElementById("streamingPaymentError").textContent =
+                error.message;
+
+        } finally {
+
+            streamingCheckoutBusy = false;
+        }
+});
+async function completeStreamingPurchase(paymentId) {
+
+    const result = await post(
+        "/account/setTotalStreamTime",
+        {
+            paymentId
+        }
+    );
+
+    if (!result.success) {
+        throw Error(
+            result.error || "Could not complete purchase"
+        );
+    }
+
+    sessionStorage.setItem(
+        "totalStreamTime",
+        String(result.totalStreamTime)
+    );
+
+    sessionStorage.setItem(
+        "streamTime",
+        String(result.streamTime)
+    );
+
+    updateStreamingDisplay();
+
+    closeStreamingCheckout();
+
+    alert(
+        result.alreadyCredited
+            ? "Streaming time already added!"
+            : "Streaming time added successfully!"
+    );
 }
 async function retrievePurchasedBeat(file, sellerEmail, buyerEmail, paymentId) {
     if (!file?.filename || !sellerEmail || !buyerEmail || !paymentId) {
