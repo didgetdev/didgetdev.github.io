@@ -374,14 +374,14 @@ button:disabled{
                 Total Streaming Time:
                 <span id="totalStreamingTime">0</span> seconds
             </p>
-
+            <div class="spacer2"></div>
             <p>
                 Streamed Time:
                 <span id="streamedTime">0</span> seconds
             </p>
-
+            <div class="spacer2"></div>
             <h3>Purchase Streaming Time</h3>
-
+            <div class="spacer2"></div>
             <button onclick="buyStreamingTime(1200)">
                 1200 seconds - $4.99
             </button>
@@ -534,6 +534,7 @@ function showTab(tabId){
     document.getElementById(actual)?.classList.add('active');
     document.getElementById('accountLoggedIn').hidden=!valid;
     document.getElementById('buttons').hidden=!valid;
+    document.getElementById('streamingSection').hidden=true;
     document.getElementById('paymentMethods').hidden=true;
     document.getElementById('purchasedContent').hidden=true;
     document.getElementById('dropdownMenu').classList.remove('open');
@@ -750,6 +751,7 @@ function showTermsPopup(){
 async function showPaymentMethods(){
     document.getElementById("addCardSection").hidden = true;
     document.getElementById('buttons').hidden=true;
+    document.getElementById('streamingSection').hidden=true;
     document.getElementById('paymentMethods').hidden=false;
     document.getElementById('addCard').hidden=true;
     document.getElementById('removeCard').hidden=true;
@@ -843,7 +845,7 @@ function showAddCardForm() {
     document.getElementById("addCardSection").hidden = false;
 }
 function showStreaming() {
-
+    document.getElementById('buttons').hidden=true;
     document.getElementById("paymentMethods").hidden = true;
     document.getElementById("purchasedContent").hidden = true;
     document.getElementById("addCard").hidden = true;
@@ -855,6 +857,7 @@ function showStreaming() {
 }
 async function showPurchasedContent(){
     document.getElementById('buttons').hidden=true;
+    document.getElementById("streamingSection").hidden = true;
     document.getElementById('paymentMethods').hidden=true;
     document.getElementById('purchasedContent').hidden=false;
     await loadPurchasedContent()
