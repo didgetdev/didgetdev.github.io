@@ -314,22 +314,60 @@ button:disabled{
         </div>
 
         <div id="paymentMethods" hidden>
-            <!-- Your existing payment methods content -->
+
+           <h3>Payment Methods</h3>
+
+           <div id="accountDetails"></div>
+
+           <div class="spacer2"></div>
+
+           <div id="removeCard" hidden></div>
+
+           <button onclick="removeCard()">
+              Remove selected card
+           </button>
+
         </div>
 
         <div id="addCard" hidden>
-            <!-- Your existing add-card button -->
+
+          <button
+             type="button"
+             onclick="showAddCardForm()"
+          >
+            Add card
+          </button>
+
         </div>
 
         <div id="addCardSection" hidden>
-            <!-- Your existing add-card form -->
+
+            <h3>Add payment method</h3>
+
+            <div id="card-element"></div>
+
+            <p id="card-errors" role="alert"></p>
+
+            <button
+               type="button"
+               id="addCardButton"
+               onclick="addCard()"
+            >
+               Save Card
+            </button>
+
         </div>
 
         <div id="purchasedContent" hidden>
-            <!-- Your existing purchased content -->
+
+           <h3>Purchased Content</h3>
+
+           <p id="purchasedStatus" role="status"></p>
+
+           <div id="purchasedDetails"></div>
+
         </div>
 
-        <!-- MOVE STREAMING SECTION HERE -->
         <div id="streamingSection" hidden>
 
             <p>
@@ -357,8 +395,29 @@ button:disabled{
             </button>
 
             <div id="streamingCheckout" hidden>
-                <!-- Your existing checkout form -->
-            </div>
+
+               <h3>Complete Payment</h3>
+
+               <form id="streamingPaymentForm">
+
+                 <div id="streamingPaymentElement"></div>
+
+                 <p id="streamingPaymentError"></p>
+
+                 <button type="submit">
+                    Pay
+                 </button>
+
+               </form>
+
+               <button
+                 type="button"
+                 onclick="closeStreamingCheckout()"
+               >
+                 Cancel
+               </button>
+
+          </div>
 
         </div>
 
