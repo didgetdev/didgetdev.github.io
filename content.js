@@ -633,6 +633,120 @@ async function completeStreamingPurchase(paymentId) {
             : "Streaming time added successfully!"
     );
 }
+async function fetchStreamingTime() {
+
+    const email = sessionStorage.getItem("userEmail");
+
+    if (!email) {
+        console.error("User not logged in");
+        return;
+    }
+
+    try {
+
+        const response = await fetch(
+            BACKEND_URL + "/account/getUser",
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    email
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success || !data.exists) {
+            throw new Error(
+                data.error || "Unable to retrieve streaming time"
+            );
+        }
+
+        // Save latest values
+        sessionStorage.setItem(
+            "totalStreamTime",
+            String(data.totalStreamTime ?? 0)
+        );
+
+        sessionStorage.setItem(
+            "streamTime",
+            String(data.streamTime ?? 0)
+        );
+
+        // Update HTML
+        updateStreamingDisplay();
+
+    } catch (error) {
+
+        console.error(
+            "Failed to update streaming time:",
+            error
+        );
+    }
+}
+
+async function fetchStreamingTime() {
+
+    const email = sessionStorage.getItem("userEmail");
+
+    if (!email) {
+        console.error("User not logged in");
+        return;
+    }
+
+    try {
+
+        const response = await fetch(
+            BACKEND_URL + "/account/getUser",
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    email
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success || !data.exists) {
+            throw new Error(
+                data.error || "Unable to retrieve streaming time"
+            );
+        }
+
+        // Save latest values
+        sessionStorage.setItem(
+            "totalStreamTime",
+            String(data.totalStreamTime ?? 0)
+        );
+
+        sessionStorage.setItem(
+            "streamTime",
+            String(data.streamTime ?? 0)
+        );
+
+        // Update HTML
+        updateStreamingDisplay();
+
+    } catch (error) {
+
+        console.error(
+            "Failed to update streaming time:",
+            error
+        );
+    }
+}
+
 async function retrievePurchasedBeat(file, sellerEmail, buyerEmail, paymentId) {
     if (!file?.filename || !sellerEmail || !buyerEmail || !paymentId) {
         throw Error("Missing fulfillment information");
