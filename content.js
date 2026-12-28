@@ -460,6 +460,7 @@ let streamingPaymentElement = null;
 let streamingPaymentId = null;
 let streamingSeconds = 0;
 let streamingCheckoutBusy = false;
+let streamingCheckoutElements = null;
 
 async function buyStreamingTime(seconds) {
 
@@ -632,6 +633,32 @@ async function completeStreamingPurchase(paymentId) {
             ? "Streaming time already added!"
             : "Streaming time added successfully!"
     );
+}
+function closeStreamingCheckout() {
+
+    // Hide checkout
+    const checkout = document.getElementById("streamingCheckout");
+
+    if (checkout) {
+        checkout.hidden = true;
+    }
+
+    // Clear payment error
+    const error = document.getElementById("streamingPaymentError");
+
+    if (error) {
+        error.textContent = "";
+    }
+
+    // Remove Stripe Payment Element
+    if (streamingPaymentElement) {
+
+        streamingPaymentElement.unmount();
+        streamingPaymentElement = null;
+    }
+
+    // Clear Stripe Elements instance
+    streamingCheckoutElements = null;
 }
 async function fetchStreamingTime() {
 
