@@ -213,50 +213,80 @@ button:disabled{
   </style>
  </head>
  <body>
-  <canvas id="codeBackground">
-  </canvas>
-  <div class="menu-container">
-   <button aria-expanded="false" class="menu-button" id="menuButton" onclick="toggleMenu()">
-    ☰
-   </button>
-   <div class="dropdown-menu" id="dropdownMenu">
-    <button onclick="showTab('account')">
-     Account
-    </button>
-    <button onclick="showTab('beats')">
-     Content
-    </button>
-    <button onclick="showTab('google')">
-     Google Play
-    </button>
-    <button onclick="showTab('contact')">
-     Contact
-    </button>
-    <button id="signOutButton" onclick="logoutGoogle()">
-     Sign Out
-    </button>
-   </div>
-  </div>
-  </div>
-  <div class="logoContainer">
-   <img alt="Did Get Sphere" class="logo" src="logo_website.png"/>
-  </div>
-  </div>
-  <div class="content active" id="home">
-   <p>
-    Discover new beats, buy, and connect with creators through our Magic Beats app.
-   </p>
-   <div class="spacer2"></div>
-   <p>
-    Explore and download music from creators worldwide, right here on our website.
-   </p>
-   <div class="spacer"></div>
-   <div class="spacer2"></div>
-   <div id="googleLoginHome">
-   </div>
-   <p class="loginStatus">
-   </p>
-  </div>
+
+    <canvas id="codeBackground"></canvas>
+
+    <div class="menu-container">
+
+        <button
+            aria-expanded="false"
+            class="menu-button"
+            id="menuButton"
+            onclick="toggleMenu()"
+        >
+            ☰
+        </button>
+
+        <div class="dropdown-menu" id="dropdownMenu">
+
+            <button onclick="showTab('account')">
+                Account
+            </button>
+
+            <button onclick="showTab('beats')">
+                Content
+            </button>
+
+            <button onclick="showTab('google')">
+                Google Play
+            </button>
+
+            <button onclick="showTab('contact')">
+                Contact
+            </button>
+
+            <button
+                id="signOutButton"
+                onclick="logoutGoogle()"
+            >
+                Sign Out
+            </button>
+
+        </div>
+
+    </div>
+
+    <div class="logoContainer">
+        <img
+            alt="Did Get Sphere"
+            class="logo"
+            src="logo_website.png"
+        />
+    </div>
+
+    <div class="content active" id="home">
+
+        <p>
+            Discover new beats, buy, and connect with creators
+            through our Magic Beats app.
+        </p>
+
+        <div class="spacer2"></div>
+
+        <p>
+            Explore and download music from creators worldwide,
+            right here on our website.
+        </p>
+
+        <div class="spacer"></div>
+        <div class="spacer2"></div>
+
+        <div id="googleLoginHome"></div>
+
+        <p class="loginStatus"></p>
+
+    </div>
+  
 <div class="content" id="account">
 
     <div id="accountLoggedIn" hidden>
