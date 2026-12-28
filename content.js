@@ -144,94 +144,166 @@ async function loadBeats() {
     }
 }
 
-function displayBeats(files,sellerEmail,userEmail){
-    const container=document.getElementById('beatsContainer');
-    if(!container)return;
+function displayBeats(files, sellerEmail, userEmail) {
+
+    const container = document.getElementById('beatsContainer');
+
+    if (!container) {
+        return;
+    }
+
     container.replaceChildren();
-    if(!Array.isArray(files)||!files.length){
-        container.textContent='No beats available.';
-        return
+
+    if (!Array.isArray(files) || !files.length) {
+
+        container.textContent = 'No beats available.';
+        return;
     }
-    files
-    .filter(file => file.purchased !== true)
-    .forEach(file => {
-        const sellerEmail = file.sellerEmail;
-        
-        if(!file.filename||!file.bmpStored||!sellerEmail)return;
-        
-        const card=document.createElement('div');card.className='beat-card';
-        
-        const name=sellerEmail+'__'+file.filename;
-        
-        const wav=BACKEND_URL+'/wav/stream/'+encodeURIComponent(name)+'?email='+encodeURIComponent(userEmail);
-        
-        const bmp=BACKEND_URL+'/wav/stream-bmp/'+encodeURIComponent(file.bmpStored)+'?email='+encodeURIComponent(userEmail);
-        
-        const image=document.createElement('img');
-        
-        image.src=bmp;image.className='beat-image';
-        
-        image.alt=file.filename;
-        
-        image.loading='lazy';
-        
-        card.append(image);
-        
-        for(const text of [file.filename,file.genre||'',file.duration||'',Number.isFinite(Number(file.price))?'$'+Number(file.price).toFixed(2):'Price unavailable']){
-            const p=document.createElement('p');p.textContent=text;card.append(p)
-        }
-        const audio=document.createElement('audio');audio.controls=true;audio.preload='none';audio.src=wav;setupStreamTracking(audio,userEmail);audio.addEventListener('play',()=>document.querySelectorAll('.beat-card audio').forEach(other=>{
-            if(other!==audio)other.pause()
-        }
-        ));card.append(audio);const b=document.createElement('button');b.className='buy-beat-button';b.textContent='Buy Beat';b.disabled=!Number.isFinite(Number(file.price));b.addEventListener('click',async()=>{
-            if(beatPaymentBusy||beatCheckoutLoading||beatPaymentReturnBusy)return;b.disabled=true;b.textContent='Processing...';try{
-                await buyBeat(file,sellerEmail,userEmail)
-            }
-            catch(e){
-                alert('Could not open checkout: '+e.message)
-            }
-            finally{
-                b.disabled=!Number.isFinite(Number(file.price));b.textContent='Buy Beat'
-            }
-        }
-        );card.append(b);container.append(card)
-    }
-    )
-}
-function setupStreamTracking(audio,userEmail){
-    let lastUpdate=0,pendingSeconds=0,updating=false,stopped=false;
-    audio.addEventListener('play',()=>{
-        if(stopped){
-            audio.pause();return
-        }
-        lastUpdate=performance.now()
-    }
+
+    const availableFiles = files.filter(
+        file => file.purchased !== true
     );
-    for(const event of ['pause','ended'])audio.addEventListener(event,()=>lastUpdate=0);
-    audio.addEventListener('timeupdate',async()=>{
-        if(audio.paused||stopped)return;const now=performance.now();if(!lastUpdate){
-            lastUpdate=now;return
-        }
-        pendingSeconds+=Math.min((now-lastUpdate)/1000,5);lastUpdate=now;if(updating)return;const addedTime=Math.floor(pendingSeconds);if(addedTime<1)return;pendingSeconds-=addedTime;updating=true;try{
-            const d=await beatPost('/wav/updateStreamTime',{
-                email:userEmail,addedTime
-            }
-            );const total=sessionStorage.getItem('totalStreamTime');
-            if(total===null||!Number.isFinite(Number(total))||!Number.isFinite(Number(d.streamTime)))throw Error('Invalid streaming limit');
-            if(Number(d.streamTime)>=Number(total)){
-                stopped=true;audio.pause();alert("You've reached your streaming limit.")
-            }
-            sessionStorage.setItem("streamTime",String(d.streamTime));
-            updateStreamingDisplay();
-        }
-        catch(e){
-            pendingSeconds+=addedTime;audio.pause();console.error('Stream tracking failed',e)
-        }
-        finally{
-            updating=false
-        }
+
+    if (!availableFiles.length) {
+
+        container.textContent = 'No beats available.';
+        return;
     }
-    )
+
+    availableFiles.forEach(file => {
+
+        const beatSellerEmail = file.sellerEmail || sellerEmail;
+
+        if (
+            !file.filename ||
+            !file.bmpStored ||
+            !beatSellerEmail
+        ) {
+            return;
+        }
+
+        const card = document.createElement('div');
+        card.className = 'beat-card';
+
+        const storedName =
+            file.storedName ||
+            beatSellerEmail + '__' + file.filename;
+
+        // New 30-second preview endpoint
+        const previewUrl =
+            BACKEND_URL +
+            '/wav/stream-preview/' +
+            encodeURIComponent(storedName) +
+            '?email=' +
+            encodeURIComponent(userEmail);
+
+        // Existing BMP endpoint
+        const bmpUrl =
+            BACKEND_URL +
+            '/wav/stream-bmp/' +
+            encodeURIComponent(file.bmpStored) +
+            '?email=' +
+            encodeURIComponent(userEmail);
+
+        const image = document.createElement('img');
+
+        image.src = bmpUrl;
+        image.className = 'beat-image';
+        image.alt = file.filename;
+        image.loading = 'lazy';
+
+        card.append(image);
+
+        const details = [
+            file.filename,
+            file.genre || '',
+            file.duration || '',
+            Number.isFinite(Number(file.price))
+                ? '$' + Number(file.price).toFixed(2)
+                : 'Price unavailable'
+        ];
+
+        for (const text of details) {
+
+            const p = document.createElement('p');
+            p.textContent = text;
+
+            card.append(p);
+        }
+
+        // Preview audio
+        const audio = document.createElement('audio');
+
+        audio.controls = true;
+        audio.preload = 'none';
+
+        audio.src = previewUrl;
+
+        audio.addEventListener('play', () => {
+
+            document.querySelectorAll('.beat-card audio')
+                .forEach(other => {
+
+                    if (other !== audio) {
+                        other.pause();
+                    }
+                });
+        });
+
+        card.append(audio);
+
+        // Purchase button
+        const button = document.createElement('button');
+
+        button.className = 'buy-beat-button';
+        button.textContent = 'Buy Beat';
+
+        button.disabled =
+            !Number.isFinite(Number(file.price)) ||
+            Number(file.price) < 50;
+
+        button.addEventListener('click', async () => {
+
+            if (
+                beatPaymentBusy ||
+                beatCheckoutLoading ||
+                beatPaymentReturnBusy
+            ) {
+                return;
+            }
+
+            button.disabled = true;
+            button.textContent = 'Processing...';
+
+            try {
+
+                await buyBeat(
+                    file,
+                    beatSellerEmail,
+                    userEmail
+                );
+
+            } catch (error) {
+
+                alert(
+                    'Could not open checkout: ' +
+                    error.message
+                );
+
+            } finally {
+
+                button.disabled =
+                    !Number.isFinite(Number(file.price)) ||
+                    Number(file.price) < 50;
+
+                button.textContent = 'Buy Beat';
+            }
+        });
+
+        card.append(button);
+
+        container.append(card);
+    });
 }
 function resetBeatCheckoutUI(){
     if(beatPaymentElement){
@@ -247,63 +319,134 @@ function closeBeatCheckout(){
     if(beatPaymentBusy||beatCheckoutLoading||beatPaymentCompleted||beatPaymentReturnBusy)return;
     resetBeatCheckoutUI()
 }
-async function buyBeat(file,sellerEmail,userEmail){
-    if(beatPaymentBusy||beatCheckoutLoading||beatPaymentReturnBusy)return;
-    if(beatPaymentCompleted)throw Error('Previous payment is still being fulfilled.');
-    if(sessionStorage.getItem(PENDING_BEAT_PURCHASE_KEY))throw Error('You have a pending purchase. Resolve it before starting another.');
-    beatCheckoutLoading=true;
-    let paymentCreated=false;
-    try{
+async function buyBeat(file, sellerEmail, userEmail) {
+
+    if (
+        beatPaymentBusy ||
+        beatCheckoutLoading ||
+        beatPaymentReturnBusy
+    ) {
+        return;
+    }
+
+    if (beatPaymentCompleted) {
+        throw Error('Previous payment is still being fulfilled.');
+    }
+
+    if (sessionStorage.getItem(PENDING_BEAT_PURCHASE_KEY)) {
+        throw Error(
+            'You have a pending purchase. Resolve it before starting another.'
+        );
+    }
+
+    beatCheckoutLoading = true;
+
+    let paymentCreated = false;
+
+    try {
+
         resetBeatCheckoutUI();
-        if(!file?.filename||!sellerEmail||!userEmail)throw Error('Missing purchase information');
-        const amount=Math.round(Number(file.price)*100);
-        if(!Number.isSafeInteger(amount)||amount<50)throw Error('Invalid beat price');
-        const customer=await beatPost('/payment/getCustomerId',{
-            email:userEmail
+
+        if (!file?.filename || !sellerEmail || !userEmail) {
+            throw Error('Missing purchase information');
         }
-        );
-        if(!customer.customerId)throw Error('Missing customer ID');
-        const payment=await beatPost('/payment/paymentIntent',{
-            customerId:customer.customerId,amount,email:userEmail,seller:sellerEmail,filename:file.filename
+
+        const amount = Math.round(Number(file.price) * 100);
+
+        if (
+            !Number.isSafeInteger(amount) ||
+            amount < 5000
+        ) {
+            throw Error('Invalid beat price');
         }
-        );
-        if(!payment.clientSecret||!payment.paymentId)throw Error('Missing checkout credentials');
-        currentBeatPurchase={
-            file:{
-                filename:file.filename,price:file.price
+
+        const customer = await beatPost(
+            '/payment/getCustomerId',
+            {
+                email: userEmail
             }
-            ,sellerEmail,userEmail,paymentId:payment.paymentId,confirmationStarted:false
+        );
+
+        if (!customer.customerId) {
+            throw Error('Missing customer ID');
         }
-        ;
+
+        const payment = await beatPost(
+            '/payment/paymentIntent',
+            {
+                customerId: customer.customerId,
+                amount,
+                email: userEmail,
+                seller: sellerEmail,
+                filename: file.filename
+            }
+        );
+
+        if (!payment.clientSecret || !payment.paymentId) {
+            throw Error('Missing checkout credentials');
+        }
+
+        currentBeatPurchase = {
+            file: {
+                filename: file.filename,
+                price: file.price
+            },
+            sellerEmail,
+            userEmail,
+            paymentId: payment.paymentId,
+            confirmationStarted: false
+        };
+
         savePendingBeatPurchase(currentBeatPurchase);
-        paymentCreated=true;
-        const opts={
-            clientSecret:payment.clientSecret,appearance:{
-                theme:'night'
+
+        paymentCreated = true;
+
+        const opts = {
+            clientSecret: payment.clientSecret,
+            appearance: {
+                theme: 'night'
             }
+        };
+
+        if (payment.customerSessionClientSecret) {
+            opts.customerSessionClientSecret =
+                payment.customerSessionClientSecret;
         }
-        ;
-        if(payment.customerSessionClientSecret)opts.customerSessionClientSecret=payment.customerSessionClientSecret;
-        beatCheckoutElements=stripe.elements(opts);
-        beatPaymentElement=beatCheckoutElements.create('payment',{
-            layout:'accordion'
-        }
+
+        beatCheckoutElements = stripe.elements(opts);
+
+        beatPaymentElement = beatCheckoutElements.create(
+            'payment',
+            {
+                layout: 'accordion'
+            }
         );
-        document.getElementById('checkoutBeatName').textContent=file.filename+' - $'+Number(file.price).toFixed(2);
-        document.getElementById('beatCheckout').hidden=false;
+
+        document.getElementById('checkoutBeatName').textContent =
+            file.filename + ' - $' + Number(file.price).toFixed(2);
+
+        document.getElementById('beatCheckout').hidden = false;
+
         beatPaymentElement.mount('#beatPaymentElement');
+
         document.getElementById('beatCheckout').scrollIntoView({
-            behavior:'smooth',block:'start'
-        }
-        )
-    }
-    catch(e){
+            behavior: 'smooth',
+            block: 'start'
+        });
+
+    } catch (e) {
+
         resetBeatCheckoutUI();
-        if(!paymentCreated)clearPendingBeatPurchase();
-        throw e
-    }
-    finally{
-        beatCheckoutLoading=false
+
+        if (!paymentCreated) {
+            clearPendingBeatPurchase();
+        }
+
+        throw e;
+
+    } finally {
+
+        beatCheckoutLoading = false;
     }
 }
 const STREAMING_PACKAGES = {
