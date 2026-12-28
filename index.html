@@ -257,123 +257,84 @@ button:disabled{
    <p class="loginStatus">
    </p>
   </div>
-  <div class="content" id="account">
-   <div hidden="" id="accountLoggedIn">
-    <h3 id="accountEmail">
-    </h3>
-    <div class="spacer3">
-    </div>
-    <div id="buttons">
-     <button onclick="showPaymentMethods()">
-      Payment Methods
-     </button>
-     <div class="spacer2">
-     </div>
-     <button onclick="showStreaming()">
-      Streaming
-     </button>
-     <div class="spacer2">
-     </div>
-     <button onclick="showPurchasedContent()">
-      Purchased Content
-     </button>
-    </div>
-    <div hidden="" id="paymentMethods">
-     <h3>
-      Payment Methods
-     </h3>
-     <div id="accountDetails">
-     </div>
-     <div class="spacer2"></div>
-     <div hidden="" id="removeCard">
-      </div>
-      <button onclick="removeCard()">
-       Remove selected card
-      </button>
-     </div>
-     
- <div id="addCard" hidden>
+<div class="content" id="account">
 
-     <button type="button" onclick="showAddCardForm()">
-        Add card
-     </button>
+    <div id="accountLoggedIn" hidden>
 
- </div>
+        <h3 id="accountEmail"></h3>
 
- <div id="addCardSection" hidden>
+        <div class="spacer3"></div>
 
-      <h3>Add payment method</h3>
-
-      <div id="card-element"></div>
-
-      <p id="card-errors" role="alert"></p>
-
-      <button
-        type="button"
-        id="addCardButton"
-        onclick="addCard()"
-       >
-           Save Card
-       </button>
-
-    </div>
-     
-    <div hidden="" id="purchasedContent">
-     <h3>
-      Purchased Content
-     </h3>
-     <p id="purchasedStatus" role="status">
-     </p>
-     <div id="purchasedDetails">
-     </div>
-    </div>
-   </div>
-  </div>
-  <div id="streamingSection" hidden>
-
-    <p>
-        Total Streaming Time:
-        <span id="totalStreamingTime">0</span> seconds
-    </p>
-
-    <p>
-        Streamed Time:
-        <span id="streamedTime">0</span> seconds
-    </p>
-
-    <h3>Purchase Streaming Time</h3>
-
-    <button onclick="buyStreamingTime(1200)">
-        1200 seconds - $4.99
-    </button>
-
-    <button onclick="buyStreamingTime(2500)">
-        2500 seconds - $8.99
-    </button>
-
-    <button onclick="buyStreamingTime(5000)">
-        5000 seconds - $14.99
-    </button>
-
-    <div id="streamingCheckout" hidden>
-        <h3>Complete Payment</h3>
-
-        <form id="streamingPaymentForm">
-            <div id="streamingPaymentElement"></div>
-
-            <p id="streamingPaymentError"></p>
-
-            <button type="submit">
-                Pay
+        <div id="buttons">
+            <button onclick="showPaymentMethods()">
+                Payment Methods
             </button>
-        </form>
 
-        <button type="button" onclick="closeStreamingCheckout()">
-            Cancel
-        </button>
-    </div>
-   </div>
-  </div>
+            <div class="spacer2"></div>
+
+            <button onclick="showStreaming()">
+                Streaming
+            </button>
+
+            <div class="spacer2"></div>
+
+            <button onclick="showPurchasedContent()">
+                Purchased Content
+            </button>
+        </div>
+
+        <div id="paymentMethods" hidden>
+            <!-- Your existing payment methods content -->
+        </div>
+
+        <div id="addCard" hidden>
+            <!-- Your existing add-card button -->
+        </div>
+
+        <div id="addCardSection" hidden>
+            <!-- Your existing add-card form -->
+        </div>
+
+        <div id="purchasedContent" hidden>
+            <!-- Your existing purchased content -->
+        </div>
+
+        <!-- MOVE STREAMING SECTION HERE -->
+        <div id="streamingSection" hidden>
+
+            <p>
+                Total Streaming Time:
+                <span id="totalStreamingTime">0</span> seconds
+            </p>
+
+            <p>
+                Streamed Time:
+                <span id="streamedTime">0</span> seconds
+            </p>
+
+            <h3>Purchase Streaming Time</h3>
+
+            <button onclick="buyStreamingTime(1200)">
+                1200 seconds - $4.99
+            </button>
+
+            <button onclick="buyStreamingTime(2500)">
+                2500 seconds - $8.99
+            </button>
+
+            <button onclick="buyStreamingTime(5000)">
+                5000 seconds - $14.99
+            </button>
+
+            <div id="streamingCheckout" hidden>
+                <!-- Your existing checkout form -->
+            </div>
+
+        </div>
+
+    </div> <!-- accountLoggedIn -->
+
+</div> <!-- account -->
   
   <section class="content" id="beats">
    <div id="beatsContainer">
@@ -794,9 +755,10 @@ function showAddCardForm() {
 }
 function showStreaming() {
 
-    document.getElementById("accountMain").hidden = true;
     document.getElementById("paymentMethods").hidden = true;
     document.getElementById("purchasedContent").hidden = true;
+    document.getElementById("addCard").hidden = true;
+    document.getElementById("addCardSection").hidden = true;
 
     document.getElementById("streamingSection").hidden = false;
 
