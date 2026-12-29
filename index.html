@@ -683,6 +683,7 @@ async function handleGoogleLogin(response){
         );
         loggedInEmail=login.email;
         sessionStorage.setItem('userEmail',login.email);
+        await loadSavedPaymentMethod();
         startSessionHeartbeat();
         sessionStorage.setItem('totalStreamTime',String(login.totalStreamTime));
         sessionStorage.setItem('streamTime',String(login.streamTime));
@@ -753,6 +754,7 @@ function restoreGoogleSession() {
     if (status) {
         status.textContent = '';
     }
+    await loadSavedPaymentMethod();
     startSessionHeartbeat();
     const activeTab = sessionStorage.getItem('activeTab') || 'account';
     showTab(activeTab);
@@ -864,6 +866,62 @@ function showAddCardForm() {
 
     document.getElementById("addCardSection").hidden = false;
 }
+async function loadSavedPaymentMethod() {
+
+    paymentMethodId = null;
+
+    const email = sessionStorage.getItem("userEmail");
+
+    if (!email) {
+        return;
+    }
+
+    try {
+
+        // Get Stripe customer ID
+        const customer = await post(
+            "/payment/getCustomerId",
+            {
+                email
+            }
+        );
+
+        if (!customer.customerId) {
+            return;
+        }
+
+        // Retrieve saved payment methods
+        const data = await post(
+            "/payment/listPaymentMethods",
+            {
+                customerId: customer.customerId
+            }
+        );
+
+        if (data.methods && data.methods.length > 0) {
+
+            // Select the first saved card
+            paymentMethodId = data.methods[0].id;
+
+            console.log(
+                "Saved payment method available"
+            );
+
+        } else {
+
+            paymentMethodId = null;
+        }
+
+    } catch (error) {
+
+        console.error(
+            "Failed to retrieve saved payment method:",
+            error
+        );
+
+        paymentMethodId = null;
+    }
+}
 function showStreaming() {
     document.getElementById('buttons').hidden=true;
     document.getElementById("paymentMethods").hidden = true;
@@ -966,8 +1024,10 @@ async function deleteAccount() {
     if (!confirmed) {
         return;
     }
- 
-    removeCard();
+
+    if(paymentMethodId){
+        removeCard();
+    }
  
     try {
 
