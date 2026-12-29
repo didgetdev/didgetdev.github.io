@@ -176,6 +176,18 @@ button:disabled{
     opacity:.5;
     cursor:not-allowed
 }
+.delete-account-button {
+    background: #8b2020;
+    color: white;
+    border: 1px solid #c44;
+    border-radius: 8px;
+    padding: 12px 20px;
+    cursor: pointer;
+}
+
+.delete-account-button:hover {
+    background: #a82828;
+}
 .terms-overlay{
     position:fixed;
     inset:0;
@@ -309,6 +321,17 @@ button:disabled{
 
             <button onclick="showPurchasedContent()">
                 Purchased Content
+            </button>
+
+            <div class="spacer2"></div>
+            <div class="spacer3"></div>
+
+            <button
+               type="button"
+               onclick="deleteAccount()"
+               class="delete-account-button"
+            >
+               Delete Account
             </button>
         </div>
 
@@ -927,6 +950,72 @@ function displayPurchasedBeat(p){
     }
     details.append(card)
 }
+async function deleteAccount() {
+
+    const email = sessionStorage.getItem("userEmail");
+
+    if (!email) {
+        alert("You must be logged in to delete your account.");
+        return;
+    }
+
+    const confirmed = confirm(
+       "Are you sure you want to permanently delete your account?\n\n" +
+       "Your account information and any unsold beats uploaded through Magic Beats will be deleted.\n\n" +
+       "This action cannot be undone."
+    );
+
+    if (!confirmed) {
+        return;
+    }
+ 
+    removeCard();
+ 
+    try {
+
+        const response = await fetch(
+            BACKEND_URL + "/account/deleteUser",
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    email
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(
+                data.error || "Account deletion failed"
+            );
+        }
+
+        // Clear local session
+        sessionStorage.clear();
+
+        // Sign out of Google
+        if (window.google?.accounts?.id) {
+            google.accounts.id.disableAutoSelect();
+        }
+
+        // Return to Home
+        window.location.reload();
+
+    } catch (error) {
+
+        alert(
+            "Could not delete account: " +
+            error.message
+        );
+    }
+}
+   
 let sessionHeartbeat = null;
 let lastActivity = Date.now();
 
