@@ -1026,7 +1026,7 @@ async function deleteAccount() {
     }
 
     if(paymentMethodId){
-        removeCard();
+        await removeCard();
     }
  
     try {
