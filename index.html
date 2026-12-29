@@ -204,7 +204,10 @@ button:disabled{
 button,
 .buy-beat-button,
 #addCardButton,
-.delete-account-button {
+#paymentMethodsButton,
+#streamingButton,
+#purchasedContentButton,
+#deleteAccountButton {
     border-radius: 80px;
 }
 button {
@@ -304,27 +307,27 @@ button {
             <h3 id="accountEmail"></h3>
 
             <div class="spacer3"></div>
-            <button onclick="showPaymentMethods()">
+            <button id="paymentMethodsButton" onclick="showPaymentMethods()">
                 Payment Methods
             </button>
 
             <div class="spacer2"></div>
 
-            <button onclick="showStreaming()">
+            <button id="streamingButton" onclick="showStreaming()">
                 Streaming
             </button>
 
             <div class="spacer2"></div>
 
-            <button onclick="showPurchasedContent()">
+            <button id="purchasedContentButton" onclick="showPurchasedContent()">
                 Purchased Content
             </button>
 
             <div class="spacer2"></div>
             <div class="spacer2"></div>
-            <div class="spacer2"></div>
+            <div class="spacer"></div>
 
-            <button
+            <button id="deleteAccountButton" 
                onclick="deleteAccount()"
             >
                Delete Account
