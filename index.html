@@ -202,8 +202,6 @@ button:disabled{
     margin-top:20px
 }
 button,
-#accountLoggedIn button,
-#beatCheckout button,
 .buy-beat-button,
 #addCardButton,
 .delete-account-button {
@@ -554,6 +552,8 @@ function showTab(tabId){
     document.getElementById(actual)?.classList.add('active');
     document.getElementById('accountLoggedIn').hidden=!valid;
     document.getElementById('buttons').hidden=!valid;
+    document.getElementById('addCard').hidden=true;
+    document.getElementById('removeCard').hidden=true;
     document.getElementById('streamingSection').hidden=true;
     document.getElementById('paymentMethods').hidden=true;
     document.getElementById('purchasedContent').hidden=true;
