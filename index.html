@@ -735,7 +735,7 @@ async function logoutGoogle(){
     }
     stopSessionHeartbeat();
 }
-function restoreGoogleSession() {
+async function restoreGoogleSession() {
     const email = sessionStorage.getItem('userEmail');
 
     if (!email) return;
