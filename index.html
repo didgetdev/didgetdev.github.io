@@ -218,22 +218,26 @@ button:disabled{
 }
 .account-header {
     display: flex;
-    align-items: center;
     justify-content: center;
-    gap: 45px;
+    align-items: center;
 }
 
 #accountEmail {
+    position: relative;
     margin: 0;
 }
 
 #deleteAccountButton {
+    position: absolute;
+    left: calc(100% + 45px);
+    top: 50%;
+    transform: translateY(-50%);
     cursor: pointer;
 }
 
 #deleteAccountButton img {
-    width: 20px;
-    height: 20px;
+    width: 16px;
+    height: 16px;
     object-fit: contain;
     display: block;
 }
@@ -329,11 +333,13 @@ button:disabled{
 
         <div id="buttons">
             <div class="account-header">
-               <h3 id="accountEmail"></h3>
+              <h3 id="accountEmail">
+               <span id="emailText"></span>
 
-               <div id="deleteAccountButton" onclick="deleteAccount()">
+               <span id="deleteAccountButton" onclick="deleteAccount()">
                   <img src="trashicon.png" alt="Delete Account">
-               </div>
+               </span>
+              </h3>
             </div>
 
             <div class="spacer3"></div>
