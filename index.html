@@ -216,6 +216,19 @@ button:disabled{
 .buy-beat-button {
     border-radius: 80px;
 }
+#deleteAccountButton {
+    background: transparent;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+}
+
+#deleteAccountButton img {
+    width: 50px;
+    height: 50px;
+    object-fit: contain;
+    display: block;
+}
 .spacer{
     height:15px
 }
@@ -330,10 +343,8 @@ button:disabled{
             <div class="spacer2"></div>
             <div class="spacer"></div>
 
-            <button id="deleteAccountButton" 
-               onclick="deleteAccount()"
-            >
-               Delete Account
+            <button id="deleteAccountButton" onclick="deleteAccount()">
+               <img src="trashicon.png" alt="Delete Account">
             </button>
         </div>
 
