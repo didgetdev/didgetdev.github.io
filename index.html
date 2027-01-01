@@ -721,7 +721,7 @@ async function handleGoogleLogin(response){
         startSessionHeartbeat();
         sessionStorage.setItem('totalStreamTime',String(login.totalStreamTime));
         sessionStorage.setItem('streamTime',String(login.streamTime));
-        document.getElementById('accountEmail').textContent=login.email;
+        document.getElementById('emailText').textContent=login.email;
         document.getElementById('googleLoginHome').hidden=true;
         document.getElementById('signOutButton').style.display='block';
         status.textContent='';
