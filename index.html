@@ -49,8 +49,8 @@ body{
     left:15px;
     z-index:1000
 }
+/* Main buttons */
 .menu-button,
-.dropdown-menu button,
 #accountLoggedIn button,
 #beatCheckout button,
 .buy-beat-button,
@@ -58,14 +58,15 @@ body{
     background: #E6F7FF;
     color: #203040;
     border: 1px solid #B4DCFF;
-    border-radius: 8px;
+    border-radius: 80px;
     padding: 12px;
     cursor: pointer;
 }
+
+/* Dropdown container */
 .dropdown-menu {
     display: none;
     position: absolute;
-
     top: 45px;
     left: 0;
 
@@ -87,15 +88,16 @@ body{
     display: block;
 }
 
+/* Dropdown tab names */
 .dropdown-menu button {
     display: block;
     width: 100%;
 
-    background: #E6F7FF;
-    color: #203040;
+    background: transparent;
+    color: #E6F7FF;
 
-    border: 1px solid #B4DCFF;
-    border-radius: 80px;
+    border: none;
+    border-radius: 0;
 
     padding: 10px 8px;
     text-align: left;
@@ -104,11 +106,13 @@ body{
     cursor: pointer;
 }
 
+/* Dropdown hover and active */
 .dropdown-menu button:hover,
 .dropdown-menu button.active {
-    background: #B4DCFF;
-    color: #203040;
+    background: rgba(180, 220, 255, 0.12);
+    color: #E6F7FF;
 }
+
 #googleLoginHome{
     display:flex;
     justify-content:center
@@ -207,7 +211,7 @@ button:disabled{
     justify-content:space-around;
     margin-top:20px
 }
-button,
+.menu-button,
 #accountLoggedIn button,
 .buy-beat-button {
     border-radius: 80px;
