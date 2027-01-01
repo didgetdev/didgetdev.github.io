@@ -166,9 +166,15 @@ function displayBeats(files, sellerEmail, userEmail) {
         return;
     }
 
-    const availableFiles = files.filter(
-        file => file.purchased !== true
-    );
+    const availableFiles = files
+    .filter(file => file.purchased !== true)
+    .sort((a, b) => {
+        const dateA = new Date(a.date).getTime();
+        const dateB = new Date(b.date).getTime();
+
+        return (Number.isNaN(dateB) ? 0 : dateB)
+             - (Number.isNaN(dateA) ? 0 : dateA);
+    });
 
     if (!availableFiles.length) {
 
