@@ -46,6 +46,8 @@ async function beatPost(endpoint,body){
     if(!r.ok||!d.success) {
         if (r.status === 403 && d.error === "Insufficient streaming time") {
            throw new Error("Insufficient streaming time available");
+           alert("Insufficient streaming time available");
+           return;
         }
 
         throw new Error(d.error || "Server request failed");
@@ -168,13 +170,7 @@ function displayBeats(files, sellerEmail, userEmail) {
 
     const availableFiles = files
     .filter(file => file.purchased !== true)
-    .sort((a, b) => {
-        const dateA = new Date(a.date).getTime();
-        const dateB = new Date(b.date).getTime();
-
-        return (Number.isNaN(dateB) ? 0 : dateB)
-             - (Number.isNaN(dateA) ? 0 : dateA);
-    });
+    .sort((a, b) => Number(b.date) - Number(a.date));
 
     if (!availableFiles.length) {
 
