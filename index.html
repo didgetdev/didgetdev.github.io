@@ -216,16 +216,24 @@ button:disabled{
 .buy-beat-button {
     border-radius: 80px;
 }
+.account-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+#accountEmail {
+    margin: 0;
+}
+
 #deleteAccountButton {
-    background: transparent;
-    border: none;
-    padding: 0;
     cursor: pointer;
 }
 
 #deleteAccountButton img {
-    width: 10px;
-    height: 10px;
+    width: 25px;
+    height: 25px;
     object-fit: contain;
     display: block;
 }
@@ -320,9 +328,13 @@ button:disabled{
     <div id="accountLoggedIn" hidden>
 
         <div id="buttons">
-            <h3 id="accountEmail"></h3> <button id="deleteAccountButton" onclick="deleteAccount()">
-               <img src="trashicon.png" alt="Delete Account">
-            </button>
+            <div class="account-header">
+               <h3 id="accountEmail"></h3>
+
+               <div id="deleteAccountButton" onclick="deleteAccount()">
+                  <img src="trashicon.png" alt="Delete Account">
+               </div>
+            </div>
 
             <div class="spacer3"></div>
             <button id="paymentMethodsButton" onclick="showPaymentMethods()">
