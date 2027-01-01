@@ -224,8 +224,8 @@ button:disabled{
 }
 
 #deleteAccountButton img {
-    width: 50px;
-    height: 50px;
+    width: 10px;
+    height: 10px;
     object-fit: contain;
     display: block;
 }
@@ -320,7 +320,9 @@ button:disabled{
     <div id="accountLoggedIn" hidden>
 
         <div id="buttons">
-            <h3 id="accountEmail"></h3>
+            <h3 id="accountEmail"></h3> <button id="deleteAccountButton" onclick="deleteAccount()">
+               <img src="trashicon.png" alt="Delete Account">
+            </button>
 
             <div class="spacer3"></div>
             <button id="paymentMethodsButton" onclick="showPaymentMethods()">
@@ -343,9 +345,6 @@ button:disabled{
             <div class="spacer2"></div>
             <div class="spacer"></div>
 
-            <button id="deleteAccountButton" onclick="deleteAccount()">
-               <img src="trashicon.png" alt="Delete Account">
-            </button>
         </div>
 
         <div id="paymentMethods" hidden>
