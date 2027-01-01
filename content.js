@@ -45,7 +45,6 @@ async function beatPost(endpoint,body){
     }
     if(!r.ok||!d.success) {
         if (r.status === 403 && d.error === "Insufficient streaming time") {
-           throw new Error("Insufficient streaming time available");
            alert("Insufficient streaming time available");
            return;
         }
