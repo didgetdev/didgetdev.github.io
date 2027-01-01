@@ -756,7 +756,7 @@ async function logoutGoogle(){
         sessionStorage.removeItem('userEmail');
         sessionStorage.removeItem('totalStreamTime');
         sessionStorage.removeItem('streamTime');
-        document.getElementById('accountEmail').textContent='';
+        document.getElementById('emailText').textContent='';
         document.getElementById('accountDetails').replaceChildren();
         document.getElementById('purchasedDetails').replaceChildren();
         document.getElementById('googleLoginHome').hidden=false;
@@ -778,7 +778,7 @@ async function restoreGoogleSession() {
     loggedInEmail = email;
 
     // Restore account UI
-    document.getElementById('accountEmail').textContent = email;
+    document.getElementById('emailText').textContent = email;
     document.getElementById('googleLoginHome').hidden = true;
     document.getElementById('signOutButton').style.display = 'block';
 
