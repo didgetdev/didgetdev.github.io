@@ -43,8 +43,14 @@ async function beatPost(endpoint,body){
     catch(e){
         throw Error('Invalid server response ('+r.status+')')
     }
-    if(!r.ok||!d.success)throw Error(d.error||'Server request failed');
-    return d
+    if(!r.ok||!d.success) {
+        if (r.status === 403 && d.error === "Insufficient streaming time") {
+           throw new Error("Insufficient streaming time available");
+        }
+
+        throw new Error(d.error || "Server request failed");
+    }
+    return d;
 }
 async function loadBeats() {
 
