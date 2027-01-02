@@ -248,48 +248,29 @@ function displayBeats(files, sellerEmail, userEmail) {
            alert("Insufficient streaming time available");
         });
 
-        // Pause other beats when playback starts
-audio.addEventListener('play', () => {
+        audio.addEventListener('play', () => {
 
     document.querySelectorAll('.beat-card audio')
         .forEach(other => {
+
             if (other !== audio) {
                 other.pause();
             }
         });
 });
 
-// Preview finished
 audio.addEventListener('ended', () => {
-
-    previewFinished = true;
 
     audio.pause();
 
-    audio.load();
+    audio.currentTime = 0;
 });
 
-// Restart preview when user presses Play again
-audio.addEventListener('play', () => {
-
-    if (previewFinished) {
-
-        previewFinished = false;
-
-        audio.load();
-
-        audio.play().catch(error => {
-            console.error('Preview restart failed:', error);
-        });
-    }
-});
-
-// Handle streaming errors
 audio.addEventListener('error', () => {
 
-    console.error('Preview playback error:', audio.error);
+    console.error('Preview error:', audio.error);
 
-    alert('Unable to play preview. Check your streaming time.');
+    alert('Unable to play preview.');
 });
 
         card.append(audio);
