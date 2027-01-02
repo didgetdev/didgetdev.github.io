@@ -194,11 +194,12 @@ function displayBeats(files, sellerEmail, userEmail) {
 
         // New 30-second preview endpoint
         const previewUrl =
-            BACKEND_URL +
-            '/wav/stream-preview/' +
-            encodeURIComponent(storedName) +
-            '?email=' +
-            encodeURIComponent(userEmail);
+           BACKEND_URL +
+           '/wav/stream-preview/' +
+           encodeURIComponent(storedName) +
+           '?email=' +
+           encodeURIComponent(userEmail) +
+           '&client=web';
 
         // Existing BMP endpoint
         const bmpUrl =
